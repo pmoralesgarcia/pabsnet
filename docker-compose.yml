@@ -144,7 +144,7 @@ services:
     container_name: korea
     restart: always
     build:
-      dockerfile: ./korea.lifeofpablo.com/Dockerfile  
+      dockerfile: ./korea.lifeofpablo.com/Dockerfile
     volumes:
       - ./korea.lifeofpablo.com/www:/var/www/html
     ports:
@@ -235,23 +235,6 @@ services:
       - "traefik.http.routers.lifeofpablo-nyc-climateweek.rule=Host(`climateweeknyc.lifeofpablo.com`)"
       - "traefik.http.routers.lifeofpablo-nyc-climateweek.entrypoints=websecure"
       - "traefik.http.routers.lifeofpablo-nyc-climateweek.tls.certresolver=myresolver"
-    networks:
-      - app_network
-
-  lifeofpablo-test:
-    container_name: lifeofpablo-test
-    restart: always
-    build:
-      dockerfile: ./test.lifeofpablo.com/Dockerfile  
-    volumes:
-      - ./test.lifeofpablo.com/www:/var/www/html
-    ports:
-      - "8097:80"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.lifeofpablo-test.rule=Host(`test.lifeofpablo.com`)"
-      - "traefik.http.routers.lifeofpablo-test.entrypoints=websecure"
-      - "traefik.http.routers.lifeofpablo-test.tls.certresolver=myresolver"
     networks:
       - app_network
 
