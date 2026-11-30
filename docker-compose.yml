@@ -387,6 +387,78 @@ services:
     networks:
       - app_network
 
+  # Fediverse account @pablo@lifeofpablo.com. The account lives on lifeofpablo.com: that site's
+  # Traefik (other machine) forwards /.well-known/{webfinger,nodeinfo,host-meta} and /ap/* here with
+  # the X-Pabs-Fed-Proxy secret. fed.lifeofpablo.com is the admin; social.lifeofpablo.com (the old
+  # Mastodon) answers 410 Gone. See pabs-fed/README.md.
+  pabs-fed:
+    build: ./pabs-fed
+    container_name: pabs-fed
+    restart: unless-stopped
+    environment: &pabs-fed-env
+      - FED_PUBLIC_URL=https://lifeofpablo.com
+      - FED_APP_URL=https://fed.lifeofpablo.com/
+      - FED_USERNAME=pablo
+      - FED_NAME=Pablo Morales
+      - FED_SUMMARY=${PABS_FED_SUMMARY:-}
+      - FED_ICON=${PABS_FED_ICON:-}
+      - FED_PROFILE_URL=https://lifeofpablo.com/
+      - FED_GONE_HOSTS=social.lifeofpablo.com
+      - FED_PROXY_SECRET=${PABS_FED_PROXY_SECRET}
+      - FED_TRUST_PROXY=true
+      - FED_DB_PATH=/app/data/fed.sqlite
+      - FED_SESSION_PATH=/app/data/sessions
+      - FED_ADMIN_AUTH=oidc,indieauth,password
+      - FED_ADMIN_ME=https://lifeofpablo.com/
+      - FED_ADMIN_PASSWORD_HASH=${PABS_FED_ADMIN_PASSWORD_HASH:-}
+      - FED_OIDC_ISSUER=${PABS_FED_OIDC_ISSUER:-}
+      - FED_OIDC_CLIENT_ID=${PABS_FED_OIDC_CLIENT_ID:-}
+      - FED_OIDC_CLIENT_SECRET=${PABS_FED_OIDC_CLIENT_SECRET:-}
+      - FED_OIDC_SCOPES=openid profile email
+      - FED_OIDC_ALLOWED_EMAILS=${SELFAUTH_OIDC_ALLOWED_EMAILS:-}
+      # Avatar and header go to the same B2 bucket as selfauth's Micropub media, under media/fed/.
+      - FED_MEDIA_STORAGE=b2
+      - FED_MEDIA_URL=https://static.lifeofpablo.com
+      - FED_B2_PREFIX=media/fed
+      - FED_B2_KEY_ID=${SELFAUTH_MICROPUB_B2_KEY_ID}
+      - FED_B2_APP_KEY=${SELFAUTH_MICROPUB_B2_APP_KEY}
+      - FED_B2_BUCKET_ID=${SELFAUTH_MICROPUB_B2_BUCKET_ID}
+      - FED_BLOCKED_DOMAINS=${PABS_FED_BLOCKED_DOMAINS:-}
+      # Posts: the worker reads both feeds (the main one leaves out notes) every 5 minutes.
+      - FED_FEEDS=https://lifeofpablo.com/feed.xml https://lifeofpablo.com/feed/folder:notes/page:feed.xml
+      - FED_POLL_INTERVAL=300
+      - FED_ARTICLE_PATHS=/blog/
+      # text: check-ins go out as text, without coordinates or map. skip: check-ins are not sent.
+      - FED_CHECKINS=${PABS_FED_CHECKINS:-text}
+      - TZ=America/Los_Angeles
+    volumes:
+      - fed_data:/app/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.pabs-fed.rule=Host(`fed.lifeofpablo.com`) || Host(`social.lifeofpablo.com`)"
+      - "traefik.http.routers.pabs-fed.entrypoints=websecure"
+      - "traefik.http.routers.pabs-fed.tls.certresolver=myresolver"
+      - "traefik.http.services.pabs-fed.loadbalancer.server.port=80"
+    networks:
+      - app_network
+
+  # Verifies and acts on what pabs-fed's inbox queued (Follows, Undos, Deletes) and delivers what the
+  # account sends, with retries. Same image, data volume and settings; no ports or Traefik.
+  pabs-fed-worker:
+    build: ./pabs-fed
+    container_name: pabs-fed-worker
+    restart: unless-stopped
+    command: ["php", "/app/bin/worker.php"]
+    init: true # So docker stop ends the PHP loop promptly.
+    user: www-data
+    depends_on:
+      - pabs-fed
+    environment: *pabs-fed-env
+    volumes:
+      - fed_data:/app/data
+    networks:
+      - app_network
+
   pabs-api:
     container_name: pabs-api
     build:
@@ -485,6 +557,7 @@ volumes:
   n8n_storage:
   selfauth_data2:
   login_data:
+  fed_data:
 
 networks:
   app_network:

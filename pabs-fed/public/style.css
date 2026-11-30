@@ -1,0 +1,31 @@
+:root { color-scheme: light dark; --fg: #1b1b1f; --bg: #fbfbfd; --muted: #6b6b76; --line: #dcdce3; --accent: #3a4fd8; --bad: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --fg: #e8e8ee; --bg: #15151a; --muted: #9a9aa6; --line: #2e2e38; --accent: #8c9bff; --bad: #ff8a80; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+main { max-width: 46rem; margin: 3rem auto; padding: 0 1rem; }
+a { color: var(--accent); }
+h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+form { margin: 0 0 .75rem; }
+button { font: inherit; padding: .5rem 1rem; border-radius: .4rem; border: 1px solid var(--line); background: var(--accent); color: #fff; cursor: pointer; }
+button.link { background: none; border: 0; color: var(--accent); padding: 0; text-decoration: underline; }
+input[type=password] { font: inherit; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .4rem; background: transparent; color: inherit; margin: 0 .5rem; }
+.password { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+.msg.error { color: var(--bad); }
+.bar { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.bar span { color: var(--muted); font-size: .9rem; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+code { font-size: .85em; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+h3 { font-size: 1rem; margin: 0 0 .5rem; }
+.muted { color: var(--muted); font-size: .9em; }
+.msg.ok { color: #1f7a3a; }
+@media (prefers-color-scheme: dark) { .msg.ok { color: #7fd99a; } }
+.images { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; }
+.images form { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.images img.icon { width: 6rem; height: 6rem; object-fit: cover; border-radius: 50%; }
+.images img.header { width: 100%; max-height: 7rem; object-fit: cover; border-radius: .4rem; }
+td form { margin: 0; }
