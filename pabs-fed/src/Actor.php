@@ -106,7 +106,7 @@ class Actor
         return $doc;
     }
 
-    /** An OrderedCollection with no pages yet. Phase 3 adds outbox items. */
+    /** An OrderedCollection given only as a count (followers and following are not listed publicly). */
     public static function collection(string $id, int $total, array $items = []): array
     {
         $doc = ['@context' => 'https://www.w3.org/ns/activitystreams', 'id' => $id, 'type' => 'OrderedCollection', 'totalItems' => $total];

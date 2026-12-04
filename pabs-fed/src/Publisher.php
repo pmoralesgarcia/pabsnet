@@ -84,7 +84,9 @@ class Publisher
                 $summary['errors'][] = $item['url'] . ': ' . $e->getMessage();
             }
         }
-        if ($snapshot) {
+        // The snapshot only counts once every feed was read; otherwise the missing feed's recent posts
+        // would look new next time and all go out at once.
+        if ($snapshot && $summary['errors'] === []) {
             $store->set('baseline_done', (string) time());
         }
         $summary['errors'] === [] ? $store->delete('last_poll_error') : $store->set('last_poll_error', implode('; ', $summary['errors']));

@@ -342,8 +342,13 @@ $clearQueue();
 $now = time();
 $feedItems['main'] = [['url' => "$site/blog/older-post", 'title' => 'Older post', 'at' => $now - 3600, 'html' => '<p>Old news</p>']];
 $feedItems['notes'] = [['url' => "$site/notes/earlier", 'at' => $now - 7200, 'html' => '<p>Earlier note</p>']];
+$working = Publisher::$fetch;
+Publisher::$fetch = fn($url) => $url === "$site/notes.xml" ? null : $working($url);
 $sum = Publisher::poll($store);
-t('first poll takes a snapshot', $sum['baseline'] === 2 && $sum['sent'] === 0 && $pending() === []);
+t('snapshot not finished while a feed is unreachable', $sum['baseline'] === 1 && $store->get('baseline_done') === null);
+Publisher::$fetch = $working;
+$sum = Publisher::poll($store);
+t('first full poll finishes the snapshot', $sum['baseline'] === 1 && $sum['sent'] === 0 && $pending() === [] && $store->get('baseline_done') !== null);
 t('snapshot posts are in the outbox', Outbox::page($store, 0)['totalItems'] === 2 && count(Outbox::page($store, 1)['orderedItems']) === 2);
 t('poll not due right after', !Publisher::due($store));
 

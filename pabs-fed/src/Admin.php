@@ -253,7 +253,7 @@ class Admin
             foreach ($recent as $r) {
                 echo '<tr><td>' . e(date('Y-m-d H:i', (int) $r['received_at'])) . '</td><td>' . e($r['type']) . '</td><td>' . e($r['actor']) . '</td><td>' . e($r['status']) . ($r['error'] ? ' <span class="muted">' . e($r['error']) . '</span>' : '') . '</td></tr>';
             }
-            echo '</tbody></table><p class="muted">"stored" means kept for replies and reactions, which come in phase 4.</p>';
+            echo '</tbody></table><p class="muted">"done" was acted on, "ignored" was verified but not about you, "failed" did not check out.</p>';
         }
         echo '</section>';
 
