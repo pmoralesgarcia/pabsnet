@@ -7,8 +7,8 @@ namespace Fed;
  * static.lifeofpablo.com, or the data volume (local), served from FED_APP_URL/media/.
  * B2 keeps the server and its backups small.
  *
- * Images in your posts already live on B2 through selfauth's Micropub, and other people's
- * media is linked where it is, so for now this only holds the avatar and header.
+ * Images in your posts already live on B2 through selfauth's Micropub, so this holds the
+ * avatar and header, and (with FED_CACHE_AVATARS=true) copies of commenters' avatars.
  */
 class Media
 {
@@ -83,11 +83,11 @@ class Media
     public static function serveLocal(string $name): never
     {
         $file = self::localDir() . '/' . $name;
-        if (!preg_match('/^[a-z]+-[0-9a-f]{20}\.(jpg|png|gif)$/', $name) || !is_file($file)) {
+        if (!preg_match('/^[a-z]+-[0-9a-f]{20}\.(jpg|png|gif|webp)$/', $name) || !is_file($file)) {
             http_response_code(404);
             exit;
         }
-        $types = array_flip(self::TYPES);
+        $types = array_flip(self::TYPES) + ['webp' => 'image/webp'];
         header('Content-Type: ' . $types[pathinfo($name, PATHINFO_EXTENSION)]);
         header('Cache-Control: public, max-age=31536000, immutable'); // The name is the content's hash.
         header('X-Content-Type-Options: nosniff');

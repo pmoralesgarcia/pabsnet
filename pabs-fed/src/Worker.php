@@ -66,6 +66,7 @@ class Worker
             // A deleted account's key can no longer be fetched. The 410 is proof enough that it is gone.
             if ($type === 'Delete' && $objectId === $activity['actor'] && $actor['id'] === $activity['actor']) {
                 $store->removeFollower($activity['actor']);
+                $store->removeInteractionsBy($activity['actor']);
                 return ['done', 'Account deleted'];
             }
             return ['ignored', 'Sender is gone'];
@@ -109,26 +110,27 @@ class Worker
                     $store->removeFollower($actor['id']);
                     return ['done', 'Unfollowed'];
                 }
-                return ['stored', null];
+                return Interactions::handle($activity, $actor, $store);
             case 'Delete':
                 if ($objectId === $actor['id']) {
                     $store->removeFollower($actor['id']);
+                    $store->removeInteractionsBy($actor['id']);
                     $store->markActorGone($actor['id']);
                     return ['done', 'Account deleted'];
                 }
-                return ['stored', null];
+                return Interactions::handle($activity, $actor, $store);
             case 'Update':
                 if ($objectId === $actor['id']) {
                     Remote::actorForKey($row['key_id'], $store, true);
+                    Avatars::ensure($actor['id'], $store);
                     return ['done', 'Profile refreshed'];
                 }
-                return ['stored', null];
+                return Interactions::handle($activity, $actor, $store);
             case 'Accept':
             case 'Reject':
                 return ['ignored', 'This account follows no one yet'];
             default:
-                // Create, Like, Announce and the rest are kept for phase 4 (replies and reactions).
-                return ['stored', null];
+                return Interactions::handle($activity, $actor, $store);
         }
     }
 

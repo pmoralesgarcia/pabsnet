@@ -44,8 +44,9 @@ class Inbox
         // Servers announce every account deletion to everyone who ever saw the account.
         // None of those concern this account, so they are dropped here, as microblog.pub does.
         $object = $activity['object'] ?? null;
-        // Followers' deletions are kept, so the worker can remove them.
-        if ($activity['type'] === 'Delete' && (is_string($object) ? $object : ($object['id'] ?? null)) === $activity['actor'] && $store->follower($activity['actor']) === null) {
+        // Deletions of followers and of anyone with replies or reactions here are kept, so the worker can remove them.
+        if ($activity['type'] === 'Delete' && (is_string($object) ? $object : ($object['id'] ?? null)) === $activity['actor']
+            && $store->follower($activity['actor']) === null && !$store->hasInteractionsBy($activity['actor'])) {
             return [202, 'Accepted'];
         }
         if ($store->pendingCount() >= Store::MAX_PENDING) {

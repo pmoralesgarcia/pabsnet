@@ -120,6 +120,10 @@ class Remote
         $shared = $doc['endpoints']['sharedInbox'] ?? null;
         $shared = is_string($shared) && strtolower((string) parse_url($shared, PHP_URL_HOST)) === $host ? $shared : null;
         $username = is_string($doc['preferredUsername'] ?? null) ? $doc['preferredUsername'] : null;
+        $icon = $doc['icon'] ?? null;
+        $icon = is_array($icon) && array_is_list($icon) ? ($icon[0] ?? null) : $icon;
+        $icon = is_array($icon) ? ($icon['url'] ?? null) : $icon;
+        $icon = is_array($icon) ? ($icon['href'] ?? null) : $icon;
         return [
             'id' => $id,
             'inbox' => $inbox,
@@ -129,6 +133,7 @@ class Remote
             'name' => is_string($doc['name'] ?? null) ? mb_substr($doc['name'], 0, 200) : null,
             'handle' => $username !== null ? '@' . mb_substr($username, 0, 100) . '@' . $host : null,
             'url' => is_string($doc['url'] ?? null) && str_starts_with($doc['url'], 'https://') ? $doc['url'] : null,
+            'icon' => is_string($icon) && str_starts_with($icon, 'https://') ? $icon : null,
             'doc' => json_encode($doc, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
         ];
     }

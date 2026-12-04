@@ -34,7 +34,7 @@ and signatures are checked against its host. Public paths requested without the 
   - Admin: followers (with Remove, which sends Reject), received and sent activity, and avatar/header
     upload. Uploads lose their EXIF/GPS data and go to **Backblaze B2** (or the data volume), and followers'
     servers get an Update.
-- **Phase 3 (this):** the website's posts go to followers. The worker reads the site's RSS feeds
+- **Phase 3:** the website's posts go to followers. The worker reads the site's RSS feeds
   (`FED_FEEDS`; the main feed leaves out notes, so both are read) every 5 minutes, so a post goes out
   once it is live, whether it came through Micropub or not.
   - The first check takes a snapshot and sends nothing. Posts first seen more than 2 days after they
@@ -49,8 +49,21 @@ and signatures are checked against its host. Public paths requested without the 
   - Each post's address is `/ap/pablo/posts/<id>`, with its `url` the permalink. The website's Traefik
     also sends any request asking for `application/activity+json` here, so pasting a permalink (or the
     home page) into Mastodon's search finds the post (or the account).
-- **Phase 4:** replies, likes and boosts shown on the site (from what is `stored`), and optional
-  B2 copies of other people's media. Until then, their media is linked where it is.
+- **Phase 4 (this):** replies, likes and boosts of the site's posts show on the website.
+  - The worker matches replies (by `inReplyTo`, the post's address or its permalink), likes and boosts
+    to your posts, and handles their Undo, Update and Delete. Only the author can edit or remove theirs;
+    a deleted account takes its responses with it. Activities kept as `stored` before this phase are
+    looked at again on upgrade.
+  - Private messages are never shown, and cannot be switched on. Mentions that are not replies are
+    listed in the admin only.
+  - Shown at once, like webmentions (`FED_INTERACTIONS=review` holds them for approval). The admin
+    lists them with Hide / Show / Approve.
+  - `GET /api/interactions?target=<permalink>` on `fed.lifeofpablo.com` returns what is visible for a
+    post (replies with plain-text content, likes, boosts, and each author's name, handle, link and avatar).
+    The website's `responses.html` layout (lifeofpablo repo) merges it with selfauth's webmentions,
+    caches it for 5 minutes, and keeps the last copy if pabs-fed is down.
+  - With `FED_CACHE_AVATARS=true`, commenters' avatars are copied (metadata stripped) to B2 or the data
+    volume, so the website does not load images from other servers. Copied again when they change.
 
 ## Settings
 
@@ -77,6 +90,8 @@ and signatures are checked against its host. Public paths requested without the 
 | `FED_POLL_INTERVAL`, `FED_MAX_AGE` | Seconds between checks (300), and the age past which a newly seen post is not sent (172800) |
 | `FED_ARTICLE_PATHS` | Paths whose posts are Articles (`/blog/`) |
 | `FED_CHECKINS` | `text` (default) or `skip` |
+| `FED_INTERACTIONS` | `show` (default) or `review` |
+| `FED_CACHE_AVATARS` | `true` to copy commenters' avatars to `FED_MEDIA_STORAGE` |
 | `FED_BLOCKED_DOMAINS` | Servers whose activities are refused, with their subdomains |
 | `FED_ALLOW_PRIVATE` | **Tests only.** Allows plain HTTP and private addresses |
 

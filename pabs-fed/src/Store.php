@@ -16,7 +16,7 @@ class Store
     public const MAX_INCOMING_TRIES = 5;
     public const MAX_DELIVERY_TRIES = 12;
 
-    private const SCHEMA_VERSION = 3;
+    private const SCHEMA_VERSION = 4;
 
     private \PDO $pdo;
 
@@ -107,7 +107,104 @@ class Store
             )');
             $this->pdo->exec('CREATE INDEX IF NOT EXISTS posts_published ON posts (status, published)');
         }
+        if ($version < 4) {
+            // Replies, likes and boosts of the site's posts (and mentions), shown on the website.
+            $this->pdo->exec('CREATE TABLE IF NOT EXISTS interactions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                activity_id TEXT NOT NULL UNIQUE,
+                kind TEXT NOT NULL,
+                post_id TEXT,
+                actor TEXT NOT NULL,
+                url TEXT,
+                content TEXT NOT NULL DEFAULT \'\',
+                published INTEGER NOT NULL,
+                status TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL
+            )');
+            $this->pdo->exec('CREATE INDEX IF NOT EXISTS interactions_post ON interactions (post_id, status)');
+            $this->pdo->exec('ALTER TABLE actors ADD COLUMN icon TEXT');
+            $this->pdo->exec('ALTER TABLE actors ADD COLUMN icon_cached TEXT');
+            $this->pdo->exec('ALTER TABLE actors ADD COLUMN icon_source TEXT');
+            // Activities kept for this phase get a second look now that it can act on them.
+            $this->pdo->exec("UPDATE incoming SET status = 'pending', next_try_at = 0 WHERE status = 'stored'");
+        }
         $this->pdo->exec('PRAGMA user_version = ' . self::SCHEMA_VERSION);
+    }
+
+    // ---- interactions --------------------------------------------------------------------
+
+    public function saveInteraction(string $activityId, string $kind, ?string $postId, string $actor, ?string $url, string $content, int $published, string $status): void
+    {
+        $now = time();
+        // A repeat (say, an Update) keeps the moderation decision already made.
+        $this->pdo->prepare('INSERT INTO interactions (activity_id, kind, post_id, actor, url, content, published, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(activity_id) DO UPDATE SET content = excluded.content, url = excluded.url, updated_at = excluded.updated_at')
+            ->execute([$activityId, $kind, $postId, $actor, $url, $content, $published, $status, $now, $now]);
+    }
+
+    public function interaction(string $activityId): ?array
+    {
+        $st = $this->pdo->prepare('SELECT * FROM interactions WHERE activity_id = ?');
+        $st->execute([$activityId]);
+        return $st->fetch() ?: null;
+    }
+
+    /** Only the actor who made it can take it back. @return bool whether one was removed. */
+    public function removeInteraction(string $activityId, string $actor): bool
+    {
+        $st = $this->pdo->prepare('DELETE FROM interactions WHERE activity_id = ? AND actor = ?');
+        $st->execute([$activityId, $actor]);
+        return $st->rowCount() > 0;
+    }
+
+    /** A like or boost undone by naming its object rather than the activity. */
+    public function removeReaction(string $kind, ?string $postId, string $actor): bool
+    {
+        $st = $this->pdo->prepare('DELETE FROM interactions WHERE kind = ? AND post_id = ? AND actor = ?');
+        $st->execute([$kind, $postId, $actor]);
+        return $st->rowCount() > 0;
+    }
+
+    public function hasInteractionsBy(string $actor): bool
+    {
+        $st = $this->pdo->prepare('SELECT 1 FROM interactions WHERE actor = ? LIMIT 1');
+        $st->execute([$actor]);
+        return (bool) $st->fetchColumn();
+    }
+
+    public function removeInteractionsBy(string $actor): void
+    {
+        $this->pdo->prepare('DELETE FROM interactions WHERE actor = ?')->execute([$actor]);
+    }
+
+    public function setInteractionStatus(int $id, string $status): void
+    {
+        // Private messages stay private: only public replies and reactions can be shown or hidden.
+        $this->pdo->prepare("UPDATE interactions SET status = ?, updated_at = ? WHERE id = ? AND status IN ('visible', 'pending', 'hidden')")->execute([$status, time(), $id]);
+    }
+
+    /** @return array<int, array<string,mixed>> With what is known of each author. */
+    public function interactionsFor(string $postId, bool $visibleOnly = true): array
+    {
+        $st = $this->pdo->prepare('SELECT i.*, a.name, a.handle, a.url AS author_url, COALESCE(a.icon_cached, a.icon) AS photo FROM interactions i LEFT JOIN actors a ON a.id = i.actor
+            WHERE i.post_id = ?' . ($visibleOnly ? " AND i.status = 'visible'" : '') . ' ORDER BY i.published');
+        $st->execute([$postId]);
+        return $st->fetchAll();
+    }
+
+    /** @return array<int, array<string,mixed>> */
+    public function recentInteractions(int $limit = 30): array
+    {
+        $st = $this->pdo->prepare('SELECT i.*, a.name, a.handle, a.url AS author_url, p.url AS post_url FROM interactions i LEFT JOIN actors a ON a.id = i.actor LEFT JOIN posts p ON p.id = i.post_id ORDER BY i.id DESC LIMIT ?');
+        $st->bindValue(1, $limit, \PDO::PARAM_INT);
+        $st->execute();
+        return $st->fetchAll();
+    }
+
+    public function setActorIconCache(string $id, ?string $cached, ?string $source): void
+    {
+        $this->pdo->prepare('UPDATE actors SET icon_cached = ?, icon_source = ? WHERE id = ?')->execute([$cached, $source, $id]);
     }
 
     // ---- posts ---------------------------------------------------------------------------
@@ -270,14 +367,14 @@ class Store
 
     public function saveActor(array $a): void
     {
-        $this->pdo->prepare('INSERT INTO actors (id, inbox, shared_inbox, key_id, public_key, name, handle, url, doc, fetched_at, gone)
-            VALUES (:id, :inbox, :shared_inbox, :key_id, :public_key, :name, :handle, :url, :doc, :fetched_at, 0)
+        $this->pdo->prepare('INSERT INTO actors (id, inbox, shared_inbox, key_id, public_key, name, handle, url, icon, doc, fetched_at, gone)
+            VALUES (:id, :inbox, :shared_inbox, :key_id, :public_key, :name, :handle, :url, :icon, :doc, :fetched_at, 0)
             ON CONFLICT(id) DO UPDATE SET inbox = excluded.inbox, shared_inbox = excluded.shared_inbox, key_id = excluded.key_id,
-            public_key = excluded.public_key, name = excluded.name, handle = excluded.handle, url = excluded.url, doc = excluded.doc,
-            fetched_at = excluded.fetched_at, gone = 0')->execute([
+            public_key = excluded.public_key, name = excluded.name, handle = excluded.handle, url = excluded.url, icon = excluded.icon,
+            doc = excluded.doc, fetched_at = excluded.fetched_at, gone = 0')->execute([
             'id' => $a['id'], 'inbox' => $a['inbox'], 'shared_inbox' => $a['shared_inbox'], 'key_id' => $a['key_id'],
             'public_key' => $a['public_key'], 'name' => $a['name'], 'handle' => $a['handle'], 'url' => $a['url'],
-            'doc' => $a['doc'], 'fetched_at' => time(),
+            'icon' => $a['icon'] ?? null, 'doc' => $a['doc'], 'fetched_at' => time(),
         ]);
     }
 

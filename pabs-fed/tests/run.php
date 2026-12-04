@@ -18,7 +18,7 @@ $env = [
 foreach ($env as $k => $v) putenv("$k=$v");
 require __DIR__ . '/../src/bootstrap.php';
 
-use Fed\{Activities, Actor, App, Config, HttpSignature, Inbox, Keys, Media, Oidc, Outbox, Posts, Publisher, Remote, Store, Worker};
+use Fed\{Activities, Actor, App, Avatars, Config, HttpSignature, Inbox, Interactions, Keys, Media, Oidc, Outbox, Posts, Publisher, Remote, Store, Worker};
 
 $fail = 0; $n = 0;
 function t(string $name, bool $ok): void { global $fail, $n; $n++; if (!$ok) { $fail++; echo "FAIL: $name\n"; } }
@@ -202,7 +202,7 @@ t('bad signature refused', $status('https://alice.example/t')['status'] === 'fai
 $alicePriv = $makeRemote($alice);
 $send(['id' => 'https://alice.example/like/1', 'type' => 'Like', 'actor' => $alice, 'object' => 'https://lifeofpablo.test/x'], $alicePriv, '/ap/inbox');
 Worker::tick($store);
-t('rotated key fetched again', $status('https://alice.example/like/1')['status'] === 'stored');
+t('rotated key fetched again', $status('https://alice.example/like/1')['status'] === 'ignored'); // verified; not one of your posts
 
 // Remote server down: retried later, not failed
 $bob = 'https://bob.example/users/bob';
@@ -223,7 +223,7 @@ foreach (HttpSignature::sign('POST', 'https://lifeofpablo.test/ap/inbox', $old, 
 Inbox::receive('application/activity+json', $old, $h, '1.2.3.4', $store, '/ap/inbox');
 (new PDO('sqlite:' . Config::dbPath()))->exec("UPDATE incoming SET received_at = received_at - 86400 WHERE activity_id = 'https://bob.example/like/old'");
 Worker::tick($store);
-t('day-old queued activity verifies', $status('https://bob.example/like/old')['status'] === 'stored');
+t('day-old queued activity verifies', $status('https://bob.example/like/old')['status'] === 'ignored');
 
 // Profile update fans out once per server
 $posted = [];
@@ -330,6 +330,7 @@ $posted = [];
 $fakeRemote = function (string $method, string $url, array $headers, ?string $body) use (&$remoteActors, &$posted) {
     if ($method === 'POST') { $posted[] = ['url' => $url, 'body' => $body]; return ['status' => 202, 'headers' => [], 'body' => '', 'url' => $url]; }
     $doc = $remoteActors[$url] ?? null;
+    if ($doc === 'gone') return ['status' => 410, 'headers' => [], 'body' => '', 'url' => $url];
     return $doc === null ? ['status' => 404, 'headers' => [], 'body' => '<html>', 'url' => $url] : ['status' => 200, 'headers' => [], 'body' => json_encode($doc), 'url' => $url];
 };
 Remote::$http = $fakeRemote;
@@ -439,6 +440,114 @@ Publisher::$fetch = $feedFail;
 Publisher::$fetch = null;
 Remote::$http = null;
 putenv('FED_FEEDS');
+
+
+// ---- Responses: replies, likes and boosts of the site's posts --------------------------------------
+Remote::$http = $fakeRemote;
+$store->set('last_poll', (string) time()); // keep the worker from polling feeds here
+$remoteActors[$zoe]['icon'] = ['type' => 'Image', 'url' => 'https://masto.example/avatars/zoe.png'];
+(new PDO('sqlite:' . Config::dbPath()))->exec("UPDATE actors SET fetched_at = 0 WHERE id = '$zoe'");
+$news = Posts::idFor("$site/blog/big-news");
+$newsId = Actor::id() . "/posts/$news";
+$state = function (string $activityId) use ($status) { return $status($activityId)['status'] ?? null; };
+$api = fn() => Interactions::forTarget("$site/blog/big-news", $store);
+
+t('text drops the leading mention of you', Interactions::text('<p><span class="h-card"><a href="https://lifeofpablo.test/ap/pablo" class="u-url mention">@<span>pablo</span></a></span> Hello &amp; welcome<br>line2</p><p>para</p>') === "Hello & welcome\nline2\n\npara");
+t('text keeps other mentions', str_starts_with(Interactions::text('<p>@sam hi</p>'), '@sam'));
+
+$zoeNote = fn(string $n, array $extra = []) => $extra + ['id' => "https://masto.example/users/zoe/statuses/r$n", 'type' => 'Note', 'attributedTo' => $zoe, 'url' => "https://masto.example/@zoe/r$n",
+    'content' => "<p>@pablo Reply $n</p>", 'inReplyTo' => $newsId, 'published' => gmdate('Y-m-d\TH:i:s\Z'), 'to' => [Activities::PUBLIC], 'cc' => [$zoe . '/followers', Actor::id()]];
+$send(['id' => 'https://masto.example/c/1', 'type' => 'Create', 'actor' => $zoe, 'object' => $zoeNote('1')], $zoePriv, '/ap/inbox');
+Worker::tick($store);
+$out = $api();
+t('reply to a post is shown', $state('https://masto.example/c/1') === 'done' && count($out['replies']) === 1 && $out['replies'][0]['content'] === 'Reply 1');
+t('reply has its author', $out['replies'][0]['author']['handle'] === '@zoe@masto.example' && $out['replies'][0]['url'] === 'https://masto.example/@zoe/r1');
+t('without copies, the avatar is linked where it is', $out['replies'][0]['author']['photo'] === 'https://masto.example/avatars/zoe.png');
+$send(['id' => 'https://masto.example/c/2', 'type' => 'Create', 'actor' => $zoe, 'object' => $zoeNote('2', ['inReplyTo' => "$site/blog/big-news"])], $zoePriv, '/ap/inbox');
+Worker::tick($store);
+t('reply naming the permalink also counts', count($api()['replies']) === 2);
+
+$send(['id' => 'https://masto.example/like/1', 'type' => 'Like', 'actor' => $zoe, 'object' => $newsId], $zoePriv, '/ap/inbox');
+$send(['id' => 'https://masto.example/boost/1', 'type' => 'Announce', 'actor' => $zoe, 'object' => $newsId, 'to' => [Activities::PUBLIC]], $zoePriv, '/ap/inbox');
+Worker::tick($store);
+t('likes and boosts shown', count($api()['likes']) === 1 && count($api()['reposts']) === 1);
+$send(['id' => 'https://masto.example/undo/like1', 'type' => 'Undo', 'actor' => $zoe, 'object' => 'https://masto.example/like/1'], $zoePriv, '/ap/inbox');
+$send(['id' => 'https://masto.example/undo/boost1', 'type' => 'Undo', 'actor' => $zoe, 'object' => ['id' => 'https://masto.example/boost/other-id', 'type' => 'Announce', 'actor' => $zoe, 'object' => $newsId]], $zoePriv, '/ap/inbox');
+Worker::tick($store);
+t('undo like by id, undo boost by its object', count($api()['likes']) === 0 && count($api()['reposts']) === 0);
+
+$send(['id' => 'https://masto.example/u/1', 'type' => 'Update', 'actor' => $zoe, 'object' => $zoeNote('1', ['content' => '<p>@pablo Reply 1, edited</p>'])], $zoePriv, '/ap/inbox');
+Worker::tick($store);
+t('edited reply updated', $api()['replies'][0]['content'] === 'Reply 1, edited');
+$send(['id' => 'https://bob.example/u/1', 'type' => 'Update', 'actor' => $bob, 'object' => $zoeNote('1', ['attributedTo' => $bob, 'content' => 'hijacked'])], $bobPriv, '/ap/inbox');
+$send(['id' => 'https://bob.example/d/1', 'type' => 'Delete', 'actor' => $bob, 'object' => 'https://masto.example/users/zoe/statuses/r1'], $bobPriv, '/ap/inbox');
+Worker::tick($store);
+t('others cannot edit or delete it', $api()['replies'][0]['content'] === 'Reply 1, edited' && count($api()['replies']) === 2);
+$send(['id' => 'https://masto.example/d/2', 'type' => 'Delete', 'actor' => $zoe, 'object' => ['id' => 'https://masto.example/users/zoe/statuses/r2', 'type' => 'Tombstone']], $zoePriv, '/ap/inbox');
+Worker::tick($store);
+t('deleted reply removed', count($api()['replies']) === 1);
+
+$send(['id' => 'https://bob.example/c/forged', 'type' => 'Create', 'actor' => $bob, 'object' => $zoeNote('9', ['id' => 'https://bob.example/n/9'])], $bobPriv, '/ap/inbox');
+Worker::tick($store);
+t('post attributed to someone else refused', $state('https://bob.example/c/forged') === 'failed' && count($api()['replies']) === 1);
+$send(['id' => 'https://masto.example/c/dm', 'type' => 'Create', 'actor' => $zoe, 'object' => $zoeNote('dm', ['to' => [Actor::id()], 'cc' => [], 'tag' => [['type' => 'Mention', 'href' => Actor::id()]]])], $zoePriv, '/ap/inbox');
+Worker::tick($store);
+$dm = $store->interaction('https://masto.example/users/zoe/statuses/rdm');
+t('private reply never shown', $dm['status'] === 'private' && count($api()['replies']) === 1);
+$store->setInteractionStatus((int) $dm['id'], 'visible');
+t('private reply cannot be switched on', $store->interaction('https://masto.example/users/zoe/statuses/rdm')['status'] === 'private');
+$send(['id' => 'https://masto.example/c/m', 'type' => 'Create', 'actor' => $zoe, 'object' => $zoeNote('m', ['inReplyTo' => 'https://elsewhere.example/x', 'tag' => [['type' => 'Mention', 'href' => Actor::id()]]])], $zoePriv, '/ap/inbox');
+$send(['id' => 'https://masto.example/c/x', 'type' => 'Create', 'actor' => $zoe, 'object' => $zoeNote('x', ['inReplyTo' => 'https://elsewhere.example/x'])], $zoePriv, '/ap/inbox');
+Worker::tick($store);
+t('mention kept for the admin, not the post', $store->interaction('https://masto.example/users/zoe/statuses/rm')['kind'] === 'mention' && count($api()['replies']) === 1);
+t('unrelated post ignored', $state('https://masto.example/c/x') === 'ignored');
+t('like of something else ignored', (function () use ($send, $zoe, $zoePriv, $state) {
+    $send(['id' => 'https://masto.example/like/x', 'type' => 'Like', 'actor' => $zoe, 'object' => 'https://elsewhere.example/x'], $zoePriv, '/ap/inbox');
+    Worker::tick(Store::open());
+    return $state('https://masto.example/like/x') === 'ignored';
+})());
+
+putenv('FED_INTERACTIONS=review');
+$send(['id' => 'https://masto.example/c/3', 'type' => 'Create', 'actor' => $zoe, 'object' => $zoeNote('3')], $zoePriv, '/ap/inbox');
+Worker::tick($store);
+$held = $store->interaction('https://masto.example/users/zoe/statuses/r3');
+t('review mode holds replies', $held['status'] === 'pending' && count($api()['replies']) === 1);
+$store->setInteractionStatus((int) $held['id'], 'visible');
+t('approved reply shown', count($api()['replies']) === 2);
+putenv('FED_INTERACTIONS');
+
+// A deleted account takes its responses with it
+$send(['id' => 'https://bob.example/like/n', 'type' => 'Like', 'actor' => $bob, 'object' => $newsId], $bobPriv, '/ap/inbox');
+Worker::tick($store);
+t('bob likes it', count($api()['likes']) === 1);
+$remoteActors[$bob] = 'gone';
+(new PDO('sqlite:' . Config::dbPath()))->exec("UPDATE actors SET fetched_at = 0 WHERE id = '$bob'");
+$send(['id' => 'https://bob.example/del', 'type' => 'Delete', 'actor' => $bob, 'object' => $bob], $bobPriv, '/ap/inbox');
+Worker::tick($store);
+t('deleted account responses removed', count($api()['likes']) === 0);
+
+// Avatar copies
+$img = imagecreatetruecolor(4, 4);
+ob_start(); imagepng($img); $avatarPng = ob_get_clean();
+$fetched = [];
+Avatars::$fetch = function ($url) use (&$fetched, $avatarPng) { $fetched[] = $url; return ['status' => 200, 'body' => $avatarPng, 'headers' => [], 'url' => $url]; };
+putenv('FED_CACHE_AVATARS=true');
+Avatars::ensure($zoe, $store);
+$photo = $api()['replies'][0]['author']['photo'];
+t('avatar copied', preg_match('#^https://fed\.lifeofpablo\.test/media/avatar-[0-9a-f]{20}\.png$#', $photo) === 1 && is_file(Media::localDir() . '/' . basename($photo)));
+Avatars::ensure($zoe, $store);
+t('copied once', count($fetched) === 1);
+(new PDO('sqlite:' . Config::dbPath()))->exec("UPDATE actors SET icon = 'https://masto.example/avatars/zoe-new.png' WHERE id = '$zoe'");
+Avatars::ensure($zoe, $store);
+t('changed avatar copied again', count($fetched) === 2 && end($fetched) === 'https://masto.example/avatars/zoe-new.png');
+Avatars::$fetch = fn($url) => ['status' => 200, 'body' => '<svg/>', 'headers' => [], 'url' => $url];
+(new PDO('sqlite:' . Config::dbPath()))->exec("UPDATE actors SET icon = 'https://masto.example/avatars/evil.svg' WHERE id = '$zoe'");
+Avatars::ensure($zoe, $store);
+t('non-images not copied', $store->actor($zoe)['icon_source'] === 'https://masto.example/avatars/zoe-new.png');
+putenv('FED_CACHE_AVATARS');
+Avatars::$fetch = null;
+t('unknown post has no responses', Interactions::forTarget("$site/notes/never", $store) === null);
+Remote::$http = null;
 
 // ---- Over HTTP -------------------------------------------------------------------------------
 if (!function_exists('proc_open') || !function_exists('curl_init')) {
@@ -586,6 +695,25 @@ if (!function_exists('proc_open') || !function_exists('curl_init')) {
     t('taken-back post is 410 Tombstone', $r['status'] === 410 && json_decode($r['body'], true)['type'] === 'Tombstone');
     Publisher::$fetch = null;
     putenv('FED_FEEDS');
+
+
+    // Responses API and moderation
+    $hs2 = new Store("$dir/http.sqlite");
+    $hs2->savePost(Posts::idFor('https://lifeofpablo.test/notes/hi'), 'https://lifeofpablo.test/notes/hi', 'Note', ['id' => 'x'], 'h', time(), 'sent');
+    $hs2->saveActor(['id' => 'https://m.example/users/a', 'inbox' => 'https://m.example/users/a/inbox', 'shared_inbox' => null, 'key_id' => 'k', 'public_key' => null, 'name' => 'Ann <b>', 'handle' => '@a@m.example', 'url' => 'https://m.example/@a', 'icon' => null, 'doc' => '{}']);
+    $hs2->saveInteraction('https://m.example/r/1', 'reply', Posts::idFor('https://lifeofpablo.test/notes/hi'), 'https://m.example/users/a', 'https://m.example/@a/1', 'Nice <script>', time(), 'visible');
+    $r = $http('GET', "$app/api/interactions?target=" . rawurlencode('https://lifeofpablo.test/notes/hi'));
+    $doc = json_decode($r['body'], true);
+    t('api lists replies', $r['status'] === 200 && $doc['replies'][0]['content'] === 'Nice <script>' && $doc['replies'][0]['author']['name'] === 'Ann <b>' && ($r['headers']['access-control-allow-origin'] ?? '') === '*');
+    t('api unknown post 404', $http('GET', "$app/api/interactions?target=https%3A%2F%2Flifeofpablo.test%2Fnope")['status'] === 404);
+    t('api not reachable through the site proxy', $http('GET', "$app/api/interactions?target=x", $site)['status'] === 404);
+    $http('POST', "$app/admin/password", [], http_build_query(['_csrf' => $csrf(), 'password' => 'correct horse battery']), true);
+    $page = $http('GET', "$app/admin", [], null, true)['body'];
+    t('admin lists responses, escaped', str_contains($page, 'Nice &lt;script&gt;') && str_contains($page, '@a@m.example') && !str_contains($page, 'Nice <script>'));
+    $iid = $hs2->interaction('https://m.example/r/1')['id'];
+    $http('POST', "$app/admin/interactions/status", [], http_build_query(['_csrf' => $csrf(), 'id' => $iid, 'status' => 'hidden']), true);
+    t('hide removes it from the site', json_decode($http('GET', "$app/api/interactions?target=" . rawurlencode('https://lifeofpablo.test/notes/hi'))['body'], true)['replies'] === []);
+    $http('POST', "$app/admin/logout", [], http_build_query(['_csrf' => $csrf()]), true);
 
     // Admin: profile image upload (local storage) and removing a follower
     $r = $http('POST', "$app/admin/password", [], http_build_query(['_csrf' => $csrf(), 'password' => 'correct horse battery']), true);

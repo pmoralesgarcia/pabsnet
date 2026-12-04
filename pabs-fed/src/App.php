@@ -46,6 +46,12 @@ class App
             }
             self::json(404, ['error' => 'Not found'], 'application/json');
         }
+        if ($path === '/api/interactions' && in_array($method, ['GET', 'HEAD'], true)) {
+            // What the website shows under a post. Only visible, public replies and reactions, so it needs no key.
+            $target = is_string($_GET['target'] ?? null) ? $_GET['target'] : '';
+            $doc = Interactions::forTarget($target, Store::open());
+            $doc === null ? self::json(404, ['error' => 'Unknown post'], 'application/json') : self::json(200, $doc, 'application/json', 60);
+        }
         if (preg_match('#^/media/([^/]+)$#', $path, $m) && Media::driver() === 'local') {
             Media::serveLocal($m[1]);
         }

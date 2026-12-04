@@ -430,6 +430,10 @@ services:
       - FED_ARTICLE_PATHS=/blog/
       # text: check-ins go out as text, without coordinates or map. skip: check-ins are not sent.
       - FED_CHECKINS=${PABS_FED_CHECKINS:-text}
+      # Replies, likes and boosts: show (straight onto the site, like webmentions) or review (approve first).
+      - FED_INTERACTIONS=${PABS_FED_INTERACTIONS:-show}
+      # Copy commenters' avatars to B2, so the site does not load images from other servers.
+      - FED_CACHE_AVATARS=${PABS_FED_CACHE_AVATARS:-true}
       - TZ=America/Los_Angeles
     volumes:
       - fed_data:/app/data

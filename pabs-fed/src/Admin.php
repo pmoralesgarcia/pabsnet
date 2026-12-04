@@ -26,6 +26,7 @@ class Admin
                 $path === '/admin/followers/remove' && $method === 'POST' => self::removeFollower($store),
                 $path === '/admin/posts/remove' && $method === 'POST' => self::removePost($store),
                 $path === '/admin/poll' && $method === 'POST' => self::pollNow($store),
+                $path === '/admin/interactions/status' && $method === 'POST' => self::setInteraction($store),
                 default => self::notFound(),
             };
         } catch (\RuntimeException $problem) {
@@ -201,6 +202,31 @@ class Admin
         }
         echo '</section>';
 
+        $responses = $store->recentInteractions();
+        echo '<section><h2>Responses</h2>';
+        if ($responses === []) {
+            echo '<p>No replies, likes or boosts yet.</p>';
+        } else {
+            echo '<table><thead><tr><th>When</th><th>What</th><th>Who</th><th>On</th><th>Shown</th><th></th></tr></thead><tbody>';
+            $labels = ['reply' => 'Reply', 'like' => 'Like', 'repost' => 'Boost', 'mention' => 'Mention'];
+            $states = ['visible' => 'on the site', 'pending' => 'waiting for you', 'hidden' => 'hidden', 'private' => 'private message, never shown'];
+            foreach ($responses as $i) {
+                $who = $i['handle'] ?? $i['actor'];
+                $on = $i['post_url'] ? '<a href="' . e($i['post_url']) . '">' . e(preg_replace('#^https?://[^/]+#', '', $i['post_url'])) . '</a>' : '';
+                $what = e($labels[$i['kind']] ?? $i['kind']) . ($i['content'] !== '' ? '<br><span class="muted">' . e(mb_strimwidth($i['content'], 0, 160, '…')) . '</span>' : '');
+                $link = $i['url'] ? ' <a href="' . e($i['url']) . '" rel="noopener noreferrer">view</a>' : '';
+                $button = '';
+                if (in_array($i['status'], ['visible', 'pending', 'hidden'], true) && $i['kind'] !== 'mention') {
+                    $to = $i['status'] === 'visible' ? 'hidden' : 'visible';
+                    $button = '<form method="post" action="/admin/interactions/status">' . $csrf . '<input type="hidden" name="id" value="' . e((string) $i['id']) . '"><input type="hidden" name="status" value="' . $to . '"><button class="link">'
+                        . ($to === 'hidden' ? 'Hide' : ($i['status'] === 'pending' ? 'Approve' : 'Show')) . '</button></form>';
+                }
+                echo '<tr><td>' . e(date('Y-m-d H:i', (int) $i['published'])) . '</td><td>' . $what . $link . '</td><td>' . e($who) . '</td><td>' . $on . '</td><td>' . e($states[$i['status']] ?? $i['status']) . '</td><td>' . $button . '</td></tr>';
+            }
+            echo '</tbody></table>';
+        }
+        echo '<p class="muted">' . (Interactions::initialStatus() === 'pending' ? 'New replies, likes and boosts wait for your approval (FED_INTERACTIONS=review).' : 'New replies, likes and boosts show on the site straight away. Set FED_INTERACTIONS=review to approve them first.') . '</p></section>';
+
         $followers = $store->followers();
         echo '<section><h2>Followers (' . count($followers) . ')</h2>';
         if ($followers === []) {
@@ -308,6 +334,14 @@ class Admin
         self::requireAdmin();
         $store->set('poll_now', '1');
         self::flash('ok', 'The worker will check the site within a few seconds.');
+    }
+
+    private static function setInteraction(Store $store): never
+    {
+        self::requireAdmin();
+        $status = ($_POST['status'] ?? '') === 'hidden' ? 'hidden' : 'visible';
+        $store->setInteractionStatus((int) ($_POST['id'] ?? 0), $status);
+        self::flash('ok', $status === 'hidden' ? 'Hidden from the site.' : 'Shown on the site.');
     }
 
     private static function notFound(): never
