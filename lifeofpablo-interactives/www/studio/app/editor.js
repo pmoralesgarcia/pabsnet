@@ -821,6 +821,7 @@ function storyPanel() {
         h('div', { class: 'path-row' }, h('span', { class: 'path-prefix' }, S.site.siteUrl.replace(/^https?:\/\//, '')), pathInput),
         pathMsg,
         !p.path ? h('button', { type: 'button', class: 'btn small', onclick: () => { pathInput.value = suggested; setMeta('path', suggested); checkPath(suggested); } }, 'Use ' + suggested) : null),
+      h('div', { class: 'field toggle-field' }, h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: !p.unlisted, onchange: (e) => setMeta('unlisted', !e.target.checked) }), h('span', { class: 'track' }), h('span', {}, 'List on the homepage')), h('p', { class: 'field-help' }, 'Turn off for pages like an about page. Publish again to apply.')),
       pub ? h('p', { class: 'small' }, 'Live at ', h('a', { href: liveUrl(pub.path), target: '_blank', rel: 'noopener' }, '/' + pub.path), ' since ' + ago(pub.at) + '. ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); unpublish(); } }, 'Take offline')) : h('p', { class: 'muted small' }, 'Not published yet.'),
     ]),
     group('Look', [

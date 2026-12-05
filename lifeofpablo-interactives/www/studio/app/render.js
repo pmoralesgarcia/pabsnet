@@ -82,6 +82,8 @@ ${desc ? `<meta property="og:description" content="${esc(desc)}">` : ''}
 ${url ? `<meta property="og:url" content="${esc(url)}">` : ''}
 ${coverAbs ? `<meta property="og:image" content="${esc(coverAbs)}"><meta name="twitter:card" content="summary_large_image">` : ''}
 ${site.webmention ? `<link rel="webmention" href="${esc(site.webmention)}">` : ''}
+<meta property="article:published_time" content="${esc(post.date || (post.created || '').slice(0, 10))}">
+${post.unlisted ? '<meta name="studio:unlisted" content="true">' : ''}
 <meta name="generator" content="lifeofpablo Studio">` : '<meta name="robots" content="noindex">'}
 <link rel="stylesheet" href="${esc(base)}assets/story/story.css">
 <style id="s-theme">${themeCss(post.theme)}</style>

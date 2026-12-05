@@ -218,26 +218,6 @@ services:
     networks:
       - app_network
 
-  lifeofpablo-nyc-climateweek:
-    build:
-      dockerfile: ./climateweeknyc.lifeofpablo.com/Dockerfile  
-    container_name: lifeofpablo-nyc-climateweek
-    ports:
-      - "8122:80"
-    volumes:
-      - ./climateweeknyc.lifeofpablo.com/www:/var/www/html
-    environment:
-      - VIRTUAL_HOST=climateweeknyc.lifeofpablo.com
-      - LETSENCRYPT_HOST=climateweeknyc.lifeofpablo.com
-    restart: always
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.lifeofpablo-nyc-climateweek.rule=Host(`climateweeknyc.lifeofpablo.com`)"
-      - "traefik.http.routers.lifeofpablo-nyc-climateweek.entrypoints=websecure"
-      - "traefik.http.routers.lifeofpablo-nyc-climateweek.tls.certresolver=myresolver"
-    networks:
-      - app_network
-
   europe24:
     container_name: europe24
     restart: always 
@@ -250,23 +230,6 @@ services:
     environment:
       - VIRTUAL_HOST=eu24.lifeofpablo.com
       - LETSENCRYPT_HOST=eu24.lifeofpablo.com
-    networks:
-      - app_network
-
-  1k:
-    container_name: 1k
-    restart: always
-    build:
-      dockerfile: ./1k.lifeofpablo.com/Dockerfile  
-    volumes:
-      - ./1k.lifeofpablo.com/www:/var/www/html
-    ports:
-      - "8127:80"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.1k.rule=Host(`1k.lifeofpablo.com`)"
-      - "traefik.http.routers.1k.entrypoints=websecure"
-      - "traefik.http.routers.1k.tls.certresolver=myresolver"
     networks:
       - app_network
 
@@ -299,6 +262,27 @@ services:
       - "traefik.http.routers.interactives.rule=Host(`interactives.lifeofpablo.com`)"
       - "traefik.http.routers.interactives.entrypoints=websecure"
       - "traefik.http.routers.interactives.tls.certresolver=myresolver"
+      - "traefik.http.routers.interactives.service=interactives"
+      - "traefik.http.services.interactives.loadbalancer.server.port=80"
+      # Old microsites that became stories. Priority beats any leftover container on the same name.
+      - "traefik.http.routers.interactives-1k.rule=Host(`1k.lifeofpablo.com`)"
+      - "traefik.http.routers.interactives-1k.entrypoints=websecure"
+      - "traefik.http.routers.interactives-1k.tls.certresolver=myresolver"
+      - "traefik.http.routers.interactives-1k.priority=1000"
+      - "traefik.http.routers.interactives-1k.service=interactives"
+      - "traefik.http.routers.interactives-1k.middlewares=interactives-1k-redirect"
+      - "traefik.http.middlewares.interactives-1k-redirect.redirectregex.regex=^https?://[^/]+.*"
+      - "traefik.http.middlewares.interactives-1k-redirect.redirectregex.replacement=https://interactives.lifeofpablo.com/1000-albums/"
+      - "traefik.http.middlewares.interactives-1k-redirect.redirectregex.permanent=true"
+      - "traefik.http.routers.interactives-climateweek.rule=Host(`climateweeknyc.lifeofpablo.com`)"
+      - "traefik.http.routers.interactives-climateweek.entrypoints=websecure"
+      - "traefik.http.routers.interactives-climateweek.tls.certresolver=myresolver"
+      - "traefik.http.routers.interactives-climateweek.priority=1000"
+      - "traefik.http.routers.interactives-climateweek.service=interactives"
+      - "traefik.http.routers.interactives-climateweek.middlewares=interactives-climateweek-redirect"
+      - "traefik.http.middlewares.interactives-climateweek-redirect.redirectregex.regex=^https?://[^/]+.*"
+      - "traefik.http.middlewares.interactives-climateweek-redirect.redirectregex.replacement=https://interactives.lifeofpablo.com/climate-week-nyc-2023/"
+      - "traefik.http.middlewares.interactives-climateweek-redirect.redirectregex.permanent=true"
     networks:
       - app_network
 

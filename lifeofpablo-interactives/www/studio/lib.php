@@ -25,7 +25,7 @@ function studio_config(): array
         // Full URLs, so the links keep working whatever host serves the stories.
         'home' => 'https://lifeofpablo.com/',
         'nav' => [['Blog', 'https://lifeofpablo.com/blog'], ['Photography', 'https://lifeofpablo.com/photography'], ['Now', 'https://lifeofpablo.com/now']],
-        'webmention' => 'https://webmention.io/lifeofpablo.com/webmention',
+        'webmention' => 'https://indieauth.lifeofpablo.com/webmention.php',
         'lang' => 'en',
         'max_upload_mb' => 40,
         'data_dir' => __DIR__ . '/data',
@@ -273,7 +273,26 @@ function import_seeds(): void
     foreach ($files as $file) {
         $post = read_json($file);
         $id = $post['id'] ?? null;
-        if (!$post || !valid_id($id) || in_array($id, $done, true)) {
+        if (!$post || !valid_id($id)) {
+            continue;
+        }
+        if (in_array($id, $done, true)) {
+            // Seeds imported before they had a date or the homepage setting: fill those in once,
+            // without touching anything else.
+            if (!in_array("$id:meta", $done, true)) {
+                $current = read_json(post_file($id));
+                if ($current) {
+                    if (($current['date'] ?? '') === '' && ($post['date'] ?? '') !== '') {
+                        $current['date'] = $post['date'];
+                    }
+                    if (!isset($current['unlisted']) && isset($post['unlisted'])) {
+                        $current['unlisted'] = $post['unlisted'];
+                    }
+                    write_json(post_file($id), $current);
+                }
+                $done[] = "$id:meta";
+                $changed = true;
+            }
             continue;
         }
         if (!is_file(post_file($id))) {

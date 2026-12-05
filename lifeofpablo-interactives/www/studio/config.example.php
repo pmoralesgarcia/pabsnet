@@ -16,7 +16,7 @@ return [
         ['Photography', 'https://lifeofpablo.com/photography'],
         ['Now', 'https://lifeofpablo.com/now'],
     ],
-    'webmention' => 'https://webmention.io/lifeofpablo.com/webmention',
+    'webmention' => 'https://indieauth.lifeofpablo.com/webmention.php',
     'lang' => 'en',
 
     /* ----- Signing in: OIDC, a password, or both ----- */

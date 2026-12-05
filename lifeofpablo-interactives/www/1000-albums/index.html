@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" class="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1,000 Albums in 1,000 Days</title>
+<meta name="description" content="One record a day from a used book of album covers, to break out of a musical rut.">
+<link rel="canonical" href="https://interactives.lifeofpablo.com/1000-albums/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="1,000 Albums in 1,000 Days">
+<meta property="og:description" content="One record a day from a used book of album covers, to break out of a musical rut.">
+<meta property="og:url" content="https://interactives.lifeofpablo.com/1000-albums/">
+
+<link rel="webmention" href="https://indieauth.lifeofpablo.com/webmention.php">
+<meta property="article:published_time" content="2023-09-11">
+
+<meta name="generator" content="lifeofpablo Studio">
+<link rel="stylesheet" href="../assets/story/story.css">
+<style id="s-theme">:root{--s-bg:#14110e;--s-fg:#f1e9dc;--s-accent:#e8a33d;--s-body:Charter, 'Bitstream Charter', 'Iowan Old Style', Georgia, Cambria, 'Times New Roman', serif;--s-head:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Helvetica, Arial, sans-serif}</style>
+<style id="s-custom">/* A record spinning behind the cover headline */
+.s-b-hero .s-hero { background: radial-gradient(ellipse at 70% 40%, #2a1d12 0%, #110d0a 60%); }
+.s-b-hero .s-hero::before { content: ""; position: absolute; z-index: -1; right: -8vmin; top: 50%; width: 88vmin; height: 88vmin; margin-top: -44vmin; border-radius: 50%;
+  background: radial-gradient(circle, #0b0907 0 1.2%, #e8a33d 1.4% 15%, #b97a24 15.2% 15.8%, #0e0b09 16% 18%, transparent 18.2%), repeating-radial-gradient(circle, #0f0c0a 0 1.5px, #2a221c 1.5px 3px);
+  box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,255,255,.04); animation: spin 9s linear infinite; opacity: .9; }
+.s-b-hero .s-hero::after { content: ""; position: absolute; z-index: -1; right: -8vmin; top: 50%; width: 88vmin; height: 88vmin; margin-top: -44vmin; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0 10%, rgba(255,240,220,.16) 15%, transparent 22% 60%, rgba(255,240,220,.10) 65%, transparent 72%); }
+.s-b-hero .s-hero__shade { background: linear-gradient(90deg, rgba(17,13,10,.95) 0%, rgba(17,13,10,.6) 38%, transparent 62%); }
+.s-b-hero .s-hero__text { justify-self: start; text-align: left; padding-inline: 7vw; }
+.s-b-hero .s-hero__dek { margin-left: 0; }
+.s-b-hero h1 { letter-spacing: -.03em; }
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (max-width: 700px) {
+  .s-b-hero .s-hero::before, .s-b-hero .s-hero::after { top: 9vh; right: -28vw; width: 100vw; height: 100vw; margin-top: 0; }
+  .s-b-hero .s-hero__text { align-self: end; padding-bottom: 12vh; }
+  .s-b-hero .s-hero__shade { background: linear-gradient(180deg, transparent 30%, rgba(17,13,10,.92) 62%); }
+}
+
+/* The record shelf */
+.shelf { margin: 0 auto; }
+.shelf__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.shelf__decade { margin: 0; font: 700 clamp(2rem, 5vw, 3.4rem)/1 var(--s-head); letter-spacing: -.02em; }
+.shelf__count { margin: 0; font: 500 .95rem/1 var(--s-head); opacity: .75; }
+.shelf__count b { color: var(--s-accent); font-size: 1.4em; }
+.shelf__bar { height: 4px; margin: 1rem 0 2.2rem; background: rgba(255,255,255,.1); border-radius: 4px; overflow: hidden; }
+.shelf__bar span { display: block; height: 100%; min-width: 6px; background: var(--s-accent); }
+.shelf__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2.4rem 1.6rem; }
+.rec a { display: block; color: inherit; text-decoration: none; }
+.rec__art { position: relative; display: block; aspect-ratio: 1; margin-bottom: .9rem; }
+.rec__art img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; box-shadow: 0 12px 28px rgba(0,0,0,.45); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.rec__disc { position: absolute; inset: 4%; border-radius: 50%; transition: transform .5s cubic-bezier(.2,.7,.2,1);
+  background: radial-gradient(circle, var(--s-accent) 0 15%, #0d0a08 15.5% 17%, transparent 17.5%), repeating-radial-gradient(circle, #15110e 0 1.5px, #221a14 1.5px 3px); }
+.rec a:hover .rec__disc, .rec a:focus-visible .rec__disc { transform: translateX(34%) rotate(40deg); }
+.rec a:hover img, .rec a:focus-visible img { transform: translateX(-6%) rotate(-2deg); }
+.rec__no { display: block; font: 600 .7rem/1.3 var(--s-head); letter-spacing: .12em; text-transform: uppercase; color: var(--s-accent); }
+.rec__title { display: block; margin-top: .35rem; font: 600 1.05rem/1.25 var(--s-head); }
+.rec__artist { display: block; margin-top: .2rem; font-size: .95rem; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .s-b-hero .s-hero::before { animation: none; } .rec__disc, .rec__art img { transition: none; } }</style>
+
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="story">
+<nav class="s-nav s-nav--over"><a class="s-nav__home" href="https://lifeofpablo.com/"><img src="https://static.lifeofpablo.com/pabs-cropped.jpg" alt=""><span>Pablo Morales</span></a><span class="s-nav__links"><a href="https://lifeofpablo.com/blog">Blog</a><a href="https://lifeofpablo.com/photography">Photography</a><a href="https://lifeofpablo.com/now">Now</a></span></nav>
+<article class="h-entry">
+
+<div class="s-story e-content">
+<section class="s-block s-b-hero s-pad-none"><div class="s-hero s-hero--full s-hero--left"><div class="s-hero__shade" style="opacity:1"></div>
+<div class="s-hero__text"><p class="s-kicker">A listening project</p><h1 class="p-name">1,000 Albums in 1,000 Days</h1><p class="s-hero__dek p-summary">One record a day, picked from the pages of a book I found by accident.</p><p class="s-byline">By Pablo Morales</p></div>
+<span class="s-hero__cue" aria-hidden="true"></span></div></section>
+<section class="s-block s-b-text s-pad-l" data-anim="fade"><div class="s-col s-prose s-text--large s-dropcap"><p>It was a Sunday, and I was looking for something to do. I went to the bookstore with no goal at all, which is the best way to go to a bookstore: you browse and hope something catches your eye.</p><p>Something did. <em>1000 Record Covers</em> by Michael Ochs is exactly what the title says, a book of album covers organized by decade, from the 50s through the 90s, with a little about each record.</p></div></section>
+<section class="s-block s-b-quote s-pad-m" data-anim="fade"><figure class="s-col s-quote s-quote--pull"><blockquote><p>I&#39;ve been stuck in this loop of music where I listen to the same stuff over and over and over again.</p></blockquote></figure></section>
+<section class="s-block s-b-text s-pad-m" data-anim="fade"><div class="s-col s-prose s-text--normal"><p>I almost didn&#39;t buy it. Then I started thinking about my taste in music, and how stale it had become. So I made it a challenge: listen to one album from the book every day, music I would never normally reach for, until I&#39;ve heard all of them.</p><p>Streaming makes it easy to find new music, and overwhelming at the same time. A book gives me a path without everything else shouting for my attention, and a little music history along the way.</p></div></section>
+<section class="s-block s-b-stats s-pad-m" data-anim="fade-up"><div class="s-wide s-stats"><div class="s-stat"><p class="s-stat__num"><span data-count="1000" data-decimals="0">1,000</span></p><p class="s-stat__label">albums in the book</p></div><div class="s-stat"><p class="s-stat__num"><span data-count="1" data-decimals="0">1</span></p><p class="s-stat__label">album a day</p></div><div class="s-stat"><p class="s-stat__num"><span data-count="2.75" data-decimals="2">2.75</span></p><p class="s-stat__label">years to finish</p></div><div class="s-stat"><p class="s-stat__num"><span data-count="5" data-decimals="0">5</span></p><p class="s-stat__label">decades, the 50s to the 90s</p></div></div></section>
+<section class="s-block s-b-heading s-pad-m" data-anim="fade"><div class="s-col s-heading s-align-left"><p class="s-kicker">So far</p><h2>The record shelf</h2></div></section>
+<section class="s-block s-b-html s-pad-m" data-anim="fade"><div class="s-wide s-html"><div class="shelf">
+  <div class="shelf__head"><p class="shelf__decade">The ’50s</p><p class="shelf__count"><b>9</b> of 1,000</p></div>
+  <div class="shelf__bar" role="img" aria-label="9 of 1,000 albums"><span style="width:0.9%"></span></div>
+  <ol class="shelf__grid">
+    <li class="rec">
+      <a href="https://lifeofpablo.com/blog/one-thousand-albums-in-one-thousand-days">
+        <span class="rec__art"><span class="rec__disc" aria-hidden="true"></span><img src="https://static.lifeofpablo.com/media/images/blog-images/hen-gates/hen-gates.jpg" alt="Cover of Let&#39;s Go Dancing To Rock And Roll by Hen Gates And His Gaters" loading="lazy"></span>
+        <span class="rec__no">No. 1 · Sept 11, 2023</span>
+        <span class="rec__title">Let&#39;s Go Dancing To Rock And Roll</span>
+        <span class="rec__artist">Hen Gates And His Gaters</span>
+      </a>
+    </li>
+    <li class="rec">
+      <a href="https://lifeofpablo.com/blog/songs-listened-today-sept-12">
+        <span class="rec__art"><span class="rec__disc" aria-hidden="true"></span><img src="https://i.discogs.com/wxiJK8BD86nVvQzimuu7R5nvLuhjgW4ww-MGZBURzMQ/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTYxNzA1/OTctMTQ1MzY3NDEy/OC00Mzk0LmpwZWc.jpeg" alt="Cover of Dance the Rock &amp; Roll by Various Artists" loading="lazy"></span>
+        <span class="rec__no">No. 2 · Sept 12, 2023</span>
+        <span class="rec__title">Dance the Rock &amp; Roll</span>
+        <span class="rec__artist">Various Artists</span>
+      </a>
+    </li>
+    <li class="rec">
+      <a href="https://lifeofpablo.com/blog/songs-listened-today-sept-13">
+        <span class="rec__art"><span class="rec__disc" aria-hidden="true"></span><img src="https://i.ebayimg.com/images/g/42AAAOSwLJRjmUJx/s-l1600.jpg" alt="Cover of Rock &#39;n&#39; Roll with the Robins by The Robins" loading="lazy"></span>
+        <span class="rec__no">No. 3 · Sept 13, 2023</span>
+        <span class="rec__title">Rock &#39;n&#39; Roll with the Robins</span>
+        <span class="rec__artist">The Robins</span>
+      </a>
+    </li>
+    <li class="rec">
+      <a href="https://lifeofpablo.com/blog/songs-listened-today-sept-14">
+        <span class="rec__art"><span class="rec__disc" aria-hidden="true"></span><img src="https://i.discogs.com/VhOrWc15ZhQpX09i1Jfr8YYNUeQ9yacq9Jap6eTRHY0/rs:fit/g:sm/q:90/h:571/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU4MTkx/OTYtMTQwMzYyNTQ5/Ny01MTM3LmpwZWc.jpeg" alt="Cover of No One Cares by Frank Sinatra" loading="lazy"></span>
+        <span class="rec__no">No. 4 · Sept 14, 2023</span>
+        <span class="rec__title">No One Cares</span>
+        <span class="rec__artist">Frank Sinatra</span>
+      </a>
+    </li>
+    <li class="rec">
+      <a href="https://lifeofpablo.com/blog/album-listened-today-sept-15">
+        <span class="rec__art"><span class="rec__disc" aria-hidden="true"></span><img src="https://i.discogs.com/wfczpgQAIiUh8dOQa7av7WgJnE3sw63OJUZRoaQRrvE/rs:fit/g:sm/q:90/h:590/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIzODcy/NjgtMTM5NjY2Nzc1/Mi0xNjYyLmpwZWc.jpeg" alt="Cover of Just One of Those Things by Nat &quot;King&quot; Cole" loading="lazy"></span>
+        <span class="rec__no">No. 5 · Sept 15, 2023</span>
+        <span class="rec__title">Just One of Those Things</span>
+        <span class="rec__artist">Nat &quot;King&quot; Cole</span>
+      </a>
+    </li>
+    <li class="rec">
+      <a href="https://lifeofpablo.com/blog/album-listened-today-sept-16">
+        <span class="rec__art"><span class="rec__disc" aria-hidden="true"></span><img src="https://i.discogs.com/PVWX6JLHQ7xYvnNVY2rCMAiphyAW5e0rkao3T7OXFbk/rs:fit/g:sm/q:90/h:308/w:315/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTcwOTE2/Ni0xMTUwMzkzMTk2/LmpwZWc.jpeg" alt="Cover of Bing With A Beat by Bing Crosby" loading="lazy"></span>
+        <span class="rec__no">No. 6 · Sept 16, 2023</span>
+        <span class="rec__title">Bing With A Beat</span>
+        <span class="rec__artist">Bing Crosby</span>
+      </a>
+    </li>
+    <li class="rec">
+      <a href="https://lifeofpablo.com/blog/album-listened-september-16">
+        <span class="rec__art"><span class="rec__disc" aria-hidden="true"></span><img src="https://i.discogs.com/8tg0aRZf87TaprtNv0GjriMcV2dUyOH-qG3z_3UZJTE/rs:fit/g:sm/q:90/h:220/w:220/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI1NDA1/MjctMTI4OTUyNjY3/My5qcGVn.jpeg" alt="Cover of So Smooth by Perry Como" loading="lazy"></span>
+        <span class="rec__no">No. 7 · Sept 16, 2023</span>
+        <span class="rec__title">So Smooth</span>
+        <span class="rec__artist">Perry Como</span>
+      </a>
+    </li>
+    <li class="rec">
+      <a href="https://lifeofpablo.com/blog/album-listened-sept-17">
+        <span class="rec__art"><span class="rec__disc" aria-hidden="true"></span><img src="https://upload.wikimedia.org/wikipedia/en/f/f8/Olealalee.jpg" alt="Cover of Olé ala Lee by Peggy Lee" loading="lazy"></span>
+        <span class="rec__no">No. 8 · Sept 17, 2023</span>
+        <span class="rec__title">Olé ala Lee</span>
+        <span class="rec__artist">Peggy Lee</span>
+      </a>
+    </li>
+    <li class="rec">
+      <a href="https://lifeofpablo.com/blog/album-listened-sept-18">
+        <span class="rec__art"><span class="rec__disc" aria-hidden="true"></span><img src="https://i.discogs.com/XYHfdqoT9RPhtZLHDUbg7yPYX6AKIiaEBeRgbWe9gW0/rs:fit/g:sm/q:90/h:600/w:595/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI0OTAy/NTUtMTQ0MTc3Njk5/MC0zMjk5LmpwZWc.jpeg" alt="Cover of Let&#39;s Get Away From It All by Patti Page" loading="lazy"></span>
+        <span class="rec__no">No. 9 · Sept 18, 2023</span>
+        <span class="rec__title">Let&#39;s Get Away From It All</span>
+        <span class="rec__artist">Patti Page</span>
+      </a>
+    </li>
+  </ol>
+</div></div></section>
+<section class="s-block s-b-aside s-pad-m" data-anim="fade"><aside class="s-col s-margin"><p class="s-margin__label">Not everything streams</p><div class="s-prose"><p>The very first album, <em>Let&#39;s Go Dancing to Rock and Roll</em>, wasn&#39;t on Apple Music. YouTube playlists fill the gaps. It makes the challenge harder some days, but I won&#39;t let it stop me.</p></div></aside></section>
+<section class="s-block s-b-text s-pad-m" data-anim="fade"><div class="s-col s-prose s-text--normal"><p>I&#39;ll check in along the way, at album 250, 500, 750 and of course 1,000. It might go faster or slower than one a day, depending on life.</p></div></section>
+<section class="s-block s-b-letter s-pad-l" data-anim="fade"><div class="s-col"><div class="s-letter"><p class="s-letter__greet">Dear reader,</p><div class="s-prose"><p>Do you have a record I should hear? Send it my way. I&#39;d love to know what you&#39;d recommend.</p><p>Reply to this page with a <a href="https://indieweb.org/Webmention">Webmention</a>, or find me through <a href="https://lifeofpablo.com/linkinbio">my links</a>.</p></div><p class="s-letter__off">Happy listening,</p><p class="s-letter__sig">Pablo</p></div></div></section>
+<section class="s-block s-b-text s-pad-m"><div class="s-col s-prose s-text--normal"><p>Read where it started: <a href="https://lifeofpablo.com/blog/one-thousand-albums-in-one-thousand-days">1000 Albums in 1000 Days</a> and <a href="https://lifeofpablo.com/blog/update-one-thousand-albums-in-one-thousand-days">the update</a>.</p></div></section>
+</div>
+<footer class="s-col s-endnote">
+<p><span class="p-author h-card"><img class="u-photo" src="https://static.lifeofpablo.com/pabs-cropped.jpg" alt=""><a class="p-name u-url" href="https://lifeofpablo.com/">Pablo Morales</a></span> · <time class="dt-published" datetime="2023-09-11">September 11, 2023</time></p>
+<a class="u-url" href="https://interactives.lifeofpablo.com/1000-albums/" hidden>Permalink</a>
+</footer>
+</article>
+<script src="../assets/story/story.js" defer></script>
+
+</body>
+</html>

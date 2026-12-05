@@ -1,0 +1,309 @@
+{
+  "id": "climatewk023",
+  "title": "Climate Week NYC 2023",
+  "description": "A week in New York learning what is at stake for our planet, and who is working on it.",
+  "kicker": "",
+  "date": "2023-09-24",
+  "author": "Pablo Morales",
+  "theme": {
+    "preset": "",
+    "bg": "#f3f6f1",
+    "fg": "#10231a",
+    "accent": "#1f8a4c",
+    "body": "serif",
+    "head": "sans"
+  },
+  "css": "/* Program card */\n.program { max-width: 680px; margin: 0 auto; padding: clamp(1.4rem, 4vw, 2.4rem); background: #fff; border-radius: 18px; box-shadow: 0 1px 0 rgba(16,35,26,.06), 0 18px 50px rgba(16,35,26,.10); }\n.program__head { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 1rem; padding-bottom: .9rem; border-bottom: 2px dashed rgba(16,35,26,.15); font: 700 .75rem/1.2 var(--s-head); letter-spacing: .14em; text-transform: uppercase; color: var(--s-accent); }\n.program ol { list-style: none; margin: 0; padding: 0; }\n.program li { display: grid; grid-template-columns: 2.6rem 1fr; gap: .6rem; padding: .85rem 0; border-bottom: 1px solid rgba(16,35,26,.08); font: 500 1.02rem/1.4 var(--s-head); }\n.program li:last-child { border-bottom: 0; }\n.program__no { font-variant-numeric: tabular-nums; color: var(--s-accent); font-weight: 700; }\n\n/* The people who went */\n.crew { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem; max-width: 760px; text-align: center; }\n.crew li { display: flex; flex-direction: column; align-items: center; gap: .35rem; }\n.crew img, .crew__initials { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; margin-bottom: .4rem; box-shadow: 0 0 0 4px #fff, 0 0 0 5px rgba(16,35,26,.12); }\n.crew__initials { display: grid; place-items: center; background: var(--s-accent); color: #fff; font: 700 1.6rem/1 var(--s-head); }\n.crew__name { font: 600 1.02rem/1.2 var(--s-head); }\n.crew__gh { font: .9rem/1.2 var(--s-head); color: var(--s-accent); text-decoration: none; }\n.crew__gh:hover { text-decoration: underline; }\n\n/* A green wash over the cover */\n.s-b-hero .s-hero__shade { background: linear-gradient(180deg, rgba(10,40,25,.25) 0%, rgba(8,32,20,.88) 92%); }",
+  "headCode": "",
+  "bodyCode": "",
+  "blocks": [
+    {
+      "id": "b8a2vibxo",
+      "type": "hero",
+      "props": {
+        "kicker": "New York · September 2023",
+        "title": "A Wake-Up Call About Climate Change",
+        "subtitle": "What I saw and learned at Climate Week NYC.",
+        "byline": "By Pablo Morales",
+        "image": "media/climate-week-2023-img_7500.jpg",
+        "video": "",
+        "overlay": 0.9,
+        "height": "full",
+        "align": "bottom"
+      },
+      "style": {
+        "anim": "none",
+        "bg": "",
+        "fg": "",
+        "pad": "none",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "bszk8rgzi",
+      "type": "text",
+      "props": {
+        "body": "I was very fortunate to attend Climate Week NYC. It was eye-opening to see how much we have at stake in saving our world. We need to take action.",
+        "size": "large",
+        "dropcap": true
+      },
+      "style": {
+        "anim": "fade",
+        "bg": "",
+        "fg": "",
+        "pad": "l",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "b8qec4ftf",
+      "type": "stats",
+      "props": {
+        "items": [
+          {
+            "value": 8,
+            "prefix": "",
+            "suffix": "",
+            "decimals": 0,
+            "label": "events attended"
+          },
+          {
+            "value": 4,
+            "prefix": "",
+            "suffix": "",
+            "decimals": 0,
+            "label": "of us went"
+          },
+          {
+            "value": 1,
+            "prefix": "",
+            "suffix": "",
+            "decimals": 0,
+            "label": "planet at stake"
+          }
+        ]
+      },
+      "style": {
+        "anim": "fade-up",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "bh1s6ovjb",
+      "type": "scrolly",
+      "props": {
+        "layout": "overlay",
+        "fit": "cover",
+        "steps": [
+          {
+            "image": "media/climate-week-2023-conference.jpg",
+            "alt": "The stage at The Nest Climate Campus before a talk",
+            "body": "There were so many events to attend. I learned so much about the technology and projects happening throughout the world."
+          },
+          {
+            "image": "media/climate-week-2023-img_7502.jpg",
+            "alt": "Rows of people seated in a large conference hall",
+            "body": "Some I found very interesting, some less so. Some were really about the climate, and some were more corporate."
+          },
+          {
+            "image": "media/climate-week-2023-train.jpg",
+            "alt": "An elevated subway train pulling into a station",
+            "body": "It was amazing to see the projects in the works for public transit in New York."
+          },
+          {
+            "image": "",
+            "alt": "",
+            "body": "Many of us know the United States lacks the public transportation it needs to get away from car dependency."
+          },
+          {
+            "image": "media/climate-week-2023-new.jpg",
+            "alt": "Two speakers on stage under a screen that reads New Climate Futures",
+            "body": "**New Climate Futures** at Newlab."
+          },
+          {
+            "image": "media/climate-week-2023-friends.jpg",
+            "alt": "Friends looking out over the Hudson River from a pier",
+            "body": "I networked with a lot of amazing people, and was inspired by them and the goals they are working toward."
+          }
+        ]
+      },
+      "style": {
+        "anim": "fade-up",
+        "bg": "",
+        "fg": "",
+        "pad": "none",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "bnfoht2vv",
+      "type": "heading",
+      "props": {
+        "kicker": "Where I went",
+        "text": "The events",
+        "level": "h2",
+        "align": "center"
+      },
+      "style": {
+        "anim": "fade",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "b9xky7gs7",
+      "type": "html",
+      "props": {
+        "code": "<div class=\"program\">\n  <p class=\"program__head\"><span>Program</span><span>Climate Week NYC · 2023</span></p>\n  <ol>\n    <li><span class=\"program__no\">01</span><span>Driving Forward: The Transforming Future of Mobility</span></li>\n    <li><span class=\"program__no\">02</span><span>Lucid Air test drive</span></li>\n    <li><span class=\"program__no\">03</span><span>Alternative Financing in Climate</span></li>\n    <li><span class=\"program__no\">04</span><span>Climate Campus</span></li>\n    <li><span class=\"program__no\">05</span><span>Decarbonizing Transportation: Beyond the EV, at TransitCenter &amp; SUMC</span></li>\n    <li><span class=\"program__no\">06</span><span>New Climate Futures at Newlab</span></li>\n    <li><span class=\"program__no\">07</span><span>How cities can optimize their urban mobility to reach climate goals</span></li>\n    <li><span class=\"program__no\">08</span><span>Climate Science Fair</span></li>\n  </ol>\n</div>",
+        "width": "column"
+      },
+      "style": {
+        "anim": "fade-up",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "b1dcgb9k6",
+      "type": "heading",
+      "props": {
+        "kicker": "Who went",
+        "text": "The crew",
+        "level": "h2",
+        "align": "center"
+      },
+      "style": {
+        "anim": "fade",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "brzjjnrye",
+      "type": "html",
+      "props": {
+        "code": "<ul class=\"crew\">\n  <li><img src=\"https://static.lifeofpablo.com/pabs-cropped.jpg\" alt=\"\"><span class=\"crew__name\">Pablo Morales</span><a class=\"crew__gh\" href=\"https://github.com/pmoralesgarcia\">@pmoralesgarcia</a></li>\n  <li><img src=\"https://avatars.githubusercontent.com/u/3621543?v=4\" alt=\"\"><span class=\"crew__name\">Mani Nila</span><a class=\"crew__gh\" href=\"https://github.com/manila\">@manila</a></li>\n  <li><img src=\"https://avatars.githubusercontent.com/u/36314993?v=4\" alt=\"\"><span class=\"crew__name\">Sammy Harper</span><a class=\"crew__gh\" href=\"https://github.com/samharp\">@samharp</a></li>\n  <li><span class=\"crew__initials\" aria-hidden=\"true\">RO</span><span class=\"crew__name\">Ryan Ochoa</span></li>\n</ul>",
+        "width": "wide"
+      },
+      "style": {
+        "anim": "fade",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "b3g7jq7o5",
+      "type": "heading",
+      "props": {
+        "kicker": "Around the city",
+        "text": "Between events",
+        "level": "h2",
+        "align": "center"
+      },
+      "style": {
+        "anim": "fade",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "bj9qlxbts",
+      "type": "gallery",
+      "props": {
+        "items": [
+          {
+            "src": "media/climate-week-2023-view.jpg",
+            "alt": "Towers rising above a park where people sit on wooden benches",
+            "caption": ""
+          },
+          {
+            "src": "media/climate-week-2023-water.jpg",
+            "alt": "Old pier pilings in the Hudson River with the skyline beyond",
+            "caption": ""
+          },
+          {
+            "src": "media/climate-week-2023-movie.jpg",
+            "alt": "A wall-to-wall projection of clouds and water in a dark room",
+            "caption": ""
+          },
+          {
+            "src": "media/climate-week-2023-sammy.jpg",
+            "alt": "Sammy looking down at his phone in a garden",
+            "caption": ""
+          },
+          {
+            "src": "media/climate-week-2023-memorial.jpg",
+            "alt": "Names engraved around one of the 9/11 Memorial pools",
+            "caption": ""
+          }
+        ],
+        "columns": "3",
+        "crop": true,
+        "caption": "",
+        "width": "wide"
+      },
+      "style": {
+        "anim": "fade",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "b3zpyzqd0",
+      "type": "quote",
+      "props": {
+        "text": "Appreciate the world we have now. We are slowly losing Earth.",
+        "cite": "Climate note",
+        "style": "pull"
+      },
+      "style": {
+        "anim": "fade",
+        "bg": "",
+        "fg": "",
+        "pad": "l",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "b3lwas8lk",
+      "type": "text",
+      "props": {
+        "body": "Learn more at the [official Climate Week NYC site](https://www.climateweeknyc.org/), and see [how to take action](https://www.climateweeknyc.org/about-us).",
+        "size": "normal",
+        "dropcap": false
+      },
+      "style": {
+        "anim": "none",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    }
+  ],
+  "rev": 1,
+  "created": "2026-12-05T15:48:08+00:00",
+  "updated": "2026-12-05T15:48:08+00:00",
+  "path": "climate-week-nyc-2023",
+  "published": {
+    "path": "climate-week-nyc-2023",
+    "at": "2026-12-05T15:48:08+00:00",
+    "rev": 1
+  },
+  "thumb": "media/climate-week-2023-img_7500.jpg"
+}

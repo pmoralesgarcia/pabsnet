@@ -3,7 +3,7 @@
   "title": "Pablo Morales",
   "description": "IT support professional and language teacher in Sacramento, CA.",
   "kicker": "",
-  "date": "",
+  "date": "2024-03-23",
   "author": "Pablo Morales",
   "theme": {
     "preset": "",
@@ -91,5 +91,6 @@
     "at": "2026-12-04T16:03:02+00:00",
     "rev": 1
   },
-  "thumb": ""
+  "thumb": "",
+  "unlisted": true
 }
