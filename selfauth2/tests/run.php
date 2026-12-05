@@ -401,5 +401,15 @@ t('forwarded header ignored when proxy not trusted', $clientIpFor('203.0.113.9',
 putenv('SELFAUTH_TRUST_PROXY');
 unset($_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['REMOTE_ADDR']);
 
+// webmention targets: the site's domain and its subdomains, nothing else
+$wm = new Selfauth\Webmention(new PDO('sqlite::memory:'), 'https://lifeofpablo.com/');
+t('webmention target on own domain', $wm->acceptsTarget('https://lifeofpablo.com/blog/x'));
+t('webmention target on a subdomain', $wm->acceptsTarget('https://interactives.lifeofpablo.com/california/'));
+t('webmention target host is case-insensitive', $wm->acceptsTarget('https://Korea.LifeOfPablo.com/'));
+t('webmention target on another domain rejected', !$wm->acceptsTarget('https://example.com/'));
+t('webmention target that only ends with the name rejected', !$wm->acceptsTarget('https://notlifeofpablo.com/'));
+t('webmention target with the domain as a prefix rejected', !$wm->acceptsTarget('https://lifeofpablo.com.evil.example/'));
+t('webmention receive rejects another domain', $wm->receive('https://a.example/x', 'https://example.com/y')['error'] === 'target is not on this domain');
+
 echo $fail === 0 ? "OK: all $n passed\n" : "$fail of $n failed\n";
 exit($fail === 0 ? 0 : 1);

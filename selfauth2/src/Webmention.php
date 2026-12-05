@@ -20,6 +20,14 @@ class Webmention
         $this->userUrlHost = (string) parse_url($userUrl, PHP_URL_HOST);
     }
 
+    /** Targets on the site's own domain or any of its subdomains (like interactives.example.com). */
+    public function acceptsTarget(string $target): bool
+    {
+        $host = strtolower((string) parse_url($target, PHP_URL_HOST));
+        $own = strtolower($this->userUrlHost);
+        return $own !== '' && ($host === $own || str_ends_with($host, '.' . $own));
+    }
+
     /**
      * Validate a submitted webmention and store it as pending.
      * Returns ['ok' => bool, 'error' => string|null, 'id' => int|null]
@@ -33,8 +41,7 @@ class Webmention
             return ['ok' => false, 'error' => 'source and target must not be identical'];
         }
 
-        $targetHost = parse_url($target, PHP_URL_HOST);
-        if (!$targetHost || strcasecmp($targetHost, $this->userUrlHost) !== 0) {
+        if (!$this->acceptsTarget($target)) {
             return ['ok' => false, 'error' => 'target is not on this domain'];
         }
 

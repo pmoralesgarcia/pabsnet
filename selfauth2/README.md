@@ -252,7 +252,7 @@ The login screen and admin portal are both responsive out of the box (the admin 
 
 Point senders at `https://example.com/auth/webmention.php` as your `rel="webmention"` endpoint. Selfauth will:
 
-1. Accept `POST source=...&target=...`, check that `target` is on your domain, and store it as `pending`.
+1. Accept `POST source=...&target=...`, check that `target` is on your domain or one of its subdomains, and store it as `pending`.
 2. Make a best-effort synchronous check (short timeout) that `source` really links to `target`, extracting basic microformats2/Open Graph metadata (author, title, content snippet, published date) when it succeeds.
 3. If that quick check doesn't finish in time, the mention stays `pending` and is retried by `bin/verify-mentions.php`, which the Docker image runs automatically every 5 minutes. Outside Docker, add it to cron yourself:
    ```
