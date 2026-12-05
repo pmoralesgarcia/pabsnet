@@ -1,0 +1,69 @@
+{
+  "id": "california01",
+  "title": "California",
+  "description": "The place I call home.",
+  "kicker": "",
+  "date": "",
+  "author": "Pablo Morales",
+  "theme": {
+    "preset": "",
+    "bg": "#ffffff",
+    "fg": "#111111",
+    "accent": "#ff6300",
+    "body": "classic",
+    "head": "classic"
+  },
+  "css": ".s-hero h1 { font-style: italic; font-weight: 300; color: #ff6300; text-shadow: none; }\n.s-hero .s-kicker { font-weight: 400; letter-spacing: .2em; }",
+  "headCode": "",
+  "bodyCode": "",
+  "blocks": [
+    {
+      "id": "byira67ow",
+      "type": "hero",
+      "props": {
+        "kicker": "Issue Six · Summer MMXVI",
+        "title": "California",
+        "subtitle": "The place I call home.",
+        "byline": "Pablo Morales",
+        "image": "https://photos.lifeofpablo.com/north-table-mountain-ecological-reserve/DSC_0740%202.png",
+        "video": "",
+        "overlay": 0.45,
+        "height": "full",
+        "align": "center"
+      },
+      "style": {
+        "anim": "none",
+        "bg": "",
+        "fg": "",
+        "pad": "none",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "b7lrfeieb",
+      "type": "text",
+      "props": {
+        "body": "California is the place where I call home.\n\nIt's been three years since I left Nebraska. Nebraska was the state that saw me grow up. My new home is now living in California.\n\nI've made new friends.\n\nI'm more comfortable with myself as a person.\nFor the longest time, I was never comfortable with who I was. I lost direction.\n\nfind the person I've always wanted to become. For many years, I lost control of who I was. All that ambition, all those goals were pushed back. Truly, I want to learn how I can become more expressive with myself. I want to reconnect with myself. Blogging is only one piece of putting me back together.\n\nApart from that, the roman minuscule has been our way of writing for hundreds of years. What followed were merely fashionable variations, here and there even deformations, of the noble basic form, but no improvement whatever. The punches of Claude Garamond, cut around 1530 in Paris, are simply unsurpassed in their clarity, readability and beauty. Garamond appeared on the scene at a time when the occidental book, as an object, cast off its medieval ponderousness and took up the form which today is still the best: the slender and upright rectangular body, comprising folded sheets stitched or sewn at the back, in a cover whose protruding edges protect the trimmed pages.",
+        "size": "large",
+        "dropcap": false
+      },
+      "style": {
+        "anim": "fade",
+        "bg": "",
+        "fg": "",
+        "pad": "l",
+        "anchor": ""
+      }
+    }
+  ],
+  "rev": 1,
+  "created": "2026-12-04T16:03:02+00:00",
+  "updated": "2026-12-04T16:03:02+00:00",
+  "path": "california",
+  "published": {
+    "path": "california",
+    "at": "2026-12-04T16:03:02+00:00",
+    "rev": 1
+  },
+  "thumb": "https://photos.lifeofpablo.com/north-table-mountain-ecological-reserve/DSC_0740%202.png"
+}

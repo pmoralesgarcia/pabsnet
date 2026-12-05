@@ -10,6 +10,9 @@ RUN apt update -y && \
 
 COPY ./lifeofpablo-interactives/nginx/default.conf /etc/nginx/sites-enabled/default
 
+# Let PHP see the container's STUDIO_* environment variables (php-fpm hides them by default).
+RUN sed -i 's/^;\?clear_env = .*/clear_env = no/' /etc/php/8.2/fpm/pool.d/www.conf
+
 VOLUME /var/www/html
 
 WORKDIR  /var/www/html

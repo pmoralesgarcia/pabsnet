@@ -1,0 +1,126 @@
+{
+  "id": "gokartstory1",
+  "title": "A Night Taking Photos at San Francisco’s Spooky Ruins of the Sutro Baths",
+  "description": "",
+  "kicker": "",
+  "date": "",
+  "author": "Pablo Morales",
+  "theme": {
+    "preset": "",
+    "bg": "#ffffff",
+    "fg": "#111111",
+    "accent": "#ff80cc",
+    "body": "serif",
+    "head": "sans"
+  },
+  "css": ".s-hero h1 { font-weight: 900; text-shadow: none; }\n#opening p { text-align: center; font-size: 1.55em; line-height: 1.35; }",
+  "headCode": "",
+  "bodyCode": "",
+  "blocks": [
+    {
+      "id": "b945opiju",
+      "type": "hero",
+      "props": {
+        "kicker": "",
+        "title": "A Night Taking Photos at San Francisco’s Spooky Ruins of the Sutro Baths",
+        "subtitle": "",
+        "byline": "A story by Nancy Drew",
+        "image": "https://mrmrs.github.io/photos/display.jpg",
+        "video": "",
+        "overlay": 0,
+        "height": "full",
+        "align": "left"
+      },
+      "style": {
+        "anim": "none",
+        "bg": "#ffa3d7",
+        "fg": "#000000",
+        "pad": "none",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "b8dsprb26",
+      "type": "text",
+      "props": {
+        "body": "On March 14, 1896, the Sutro Baths were opened to the public as the world's largest indoor swimming pool establishment.",
+        "size": "normal",
+        "dropcap": false
+      },
+      "style": {
+        "anim": "fade",
+        "bg": "",
+        "fg": "",
+        "pad": "l",
+        "anchor": "opening"
+      }
+    },
+    {
+      "id": "b3fjwh7p2",
+      "type": "mediatext",
+      "props": {
+        "src": "https://mrmrs.github.io/photos/009.jpg",
+        "alt": "",
+        "caption": "",
+        "body": "**Before it burned to the ground, the structure** filled a small beach inlet below the Cliff House, also owned by Adolph Sutro at the time. Shortly after closing, a fire in 1966 destroyed the building while it was in the process of being demolished. All that remains of the site are concrete walls, blocked off stairs and passageways, and a tunnel with a deep crevice in the middle. The cause of the fire was arson. Shortly afterwards, the developer left San Francisco and claimed insurance money.",
+        "side": "left"
+      },
+      "style": {
+        "anim": "slide-left",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "bfo8n84fx",
+      "type": "gallery",
+      "props": {
+        "items": [
+          {
+            "src": "https://mrmrs.github.io/photos/010.jpg",
+            "alt": "Photo of a dusk skyline above a grassy rockface covered in trees.",
+            "caption": ""
+          },
+          {
+            "src": "https://mrmrs.github.io/photos/011.jpg",
+            "alt": "Photo of the sea and sky on the horizon with the foundations of a demolished house.",
+            "caption": ""
+          },
+          {
+            "src": "https://mrmrs.github.io/photos/012.jpg",
+            "alt": "Photo of the sea with mist covering the rocky formations near the shore.",
+            "caption": ""
+          },
+          {
+            "src": "https://mrmrs.github.io/photos/013.jpg",
+            "alt": "Photo of the foundations of a building on a cliff overlooking a lighthouse.",
+            "caption": ""
+          }
+        ],
+        "columns": "2",
+        "crop": false,
+        "caption": "",
+        "width": "wide"
+      },
+      "style": {
+        "anim": "fade-up",
+        "bg": "",
+        "fg": "",
+        "pad": "l",
+        "anchor": ""
+      }
+    }
+  ],
+  "rev": 1,
+  "created": "2026-12-04T16:03:02+00:00",
+  "updated": "2026-12-04T16:03:02+00:00",
+  "path": "2024-01-30-i-went-go-karting",
+  "published": {
+    "path": "2024-01-30-i-went-go-karting",
+    "at": "2026-12-04T16:03:02+00:00",
+    "rev": 1
+  },
+  "thumb": "https://mrmrs.github.io/photos/display.jpg"
+}

@@ -14,6 +14,10 @@ on:
       - 'login-service/**'
       - '!login-service/**/*.md'
       - '!login-service/tests/**'
+      # Interactives: only the image needs a rebuild. Pages and Studio are deployed by interactives.yml.
+      - 'lifeofpablo-interactives/Dockerfile'
+      - 'lifeofpablo-interactives/start.sh'
+      - 'lifeofpablo-interactives/nginx/**'
 jobs:
   Build:
     name: Build
@@ -77,6 +81,10 @@ jobs:
           MINIFLUX_OAUTH2_REDIRECT_URL: op://pablo/miniflux/MINIFLUX_OAUTH2_REDIRECT_URL
           MINIFLUX_OAUTH2_OIDC_DISCOVERY_ENDPOINT: op://pablo/miniflux/MINIFLUX_OAUTH2_OIDC_DISCOVERY_ENDPOINT
           MINIFLUX_OAUTH2_USER_CREATION: op://pablo/miniflux/MINIFLUX_OAUTH2_USER_CREATION
+          STUDIO_OIDC_CLIENT_SECRET: op://pablo/interactives-studio/STUDIO_OIDC_CLIENT_SECRET
+          STUDIO_OIDC_ALLOWED_EMAILS: op://pablo/interactives-studio/STUDIO_OIDC_ALLOWED_EMAILS
+          STUDIO_S3_KEY_ID: op://pablo/interactives-studio/STUDIO_S3_KEY_ID
+          STUDIO_S3_SECRET: op://pablo/interactives-studio/STUDIO_S3_SECRET
 
       - name: executing remote ssh commands using password
         uses: appleboy/ssh-action@v1.0.0
@@ -136,6 +144,10 @@ jobs:
             MINIFLUX_OAUTH2_REDIRECT_URL="${{ steps.op-load-secret.outputs.MINIFLUX_OAUTH2_REDIRECT_URL }}"
             MINIFLUX_OAUTH2_OIDC_DISCOVERY_ENDPOINT="${{ steps.op-load-secret.outputs.MINIFLUX_OAUTH2_OIDC_DISCOVERY_ENDPOINT }}"
             MINIFLUX_OAUTH2_USER_CREATION="${{ steps.op-load-secret.outputs.MINIFLUX_OAUTH2_USER_CREATION }}"
+            STUDIO_OIDC_CLIENT_SECRET="${{ steps.op-load-secret.outputs.STUDIO_OIDC_CLIENT_SECRET }}"
+            STUDIO_OIDC_ALLOWED_EMAILS="${{ steps.op-load-secret.outputs.STUDIO_OIDC_ALLOWED_EMAILS }}"
+            STUDIO_S3_KEY_ID="${{ steps.op-load-secret.outputs.STUDIO_S3_KEY_ID }}"
+            STUDIO_S3_SECRET="${{ steps.op-load-secret.outputs.STUDIO_S3_SECRET }}"
             EOF
 
             # Build first: a failed build stops here and leaves the running stack up.

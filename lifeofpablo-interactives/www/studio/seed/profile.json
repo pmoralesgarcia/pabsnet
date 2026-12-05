@@ -1,0 +1,95 @@
+{
+  "id": "profilepage1",
+  "title": "Pablo Morales",
+  "description": "IT support professional and language teacher in Sacramento, CA.",
+  "kicker": "",
+  "date": "",
+  "author": "Pablo Morales",
+  "theme": {
+    "preset": "",
+    "bg": "#ffffff",
+    "fg": "#111111",
+    "accent": "#555555",
+    "body": "classic",
+    "head": "classic"
+  },
+  "css": ".s-masthead { display: none; }\n.profile { text-align: center; font-family: var(--s-ui); padding-top: 3rem; }\n.profile img { width: 128px; height: 128px; border-radius: 50%; padding: 4px; border: 1px solid rgba(0,0,0,.1); margin: 0 auto 1rem; }\n.profile h1 { font: 600 1.2rem var(--s-ui); color: #555; margin: 0; }\n.profile p { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: #777; margin: .5rem 0; }\n#skills ul { list-style: none; padding: 0; }\n#skills li { border-bottom: 1px dotted rgba(0,0,0,.3); padding: .7em 0; margin: 0; }",
+  "headCode": "",
+  "bodyCode": "",
+  "blocks": [
+    {
+      "id": "bpog0eyw2",
+      "type": "html",
+      "props": {
+        "code": "<div class=\"profile\">\n  <img src=\"https://gravatar.com/userimage/43743732/bb14edd4f3f27e03db555f6e56bf330b.jpeg?size=256\" alt=\"Pablo Morales\">\n  <h1>Pablo Morales</h1>\n  <p>Sacramento, CA</p>\n  <p><a href=\"https://lifeofpablo.com/\">lifeofpablo.com</a> | <a href=\"mailto:pablo@lifeofpablo.com\">pablo@lifeofpablo.com</a></p>\n</div>",
+        "width": "column"
+      },
+      "style": {
+        "anim": "none",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "bojzrhonu",
+      "type": "text",
+      "props": {
+        "body": "Hey! I'm Pablo! I'm an experienced information technology support professional pursuing new opportunities for learning and growth.\n\nI have a teaching background in education with experience in teaching French, Spanish and English as a Second Language.\n\nHey! I'm Pablo! I'm a IT Support Specialist at Sacramento Country Day School. I have experience in teaching French, Spanish and English as a Second Language.\n\nHey! I'm Pablo! I'm a IT Support Specialist at Sacramento Country Day School. I have experience in teaching French, Spanish and English as a Second Language.",
+        "size": "normal",
+        "dropcap": false
+      },
+      "style": {
+        "anim": "fade-up",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "b2t0hv3t4",
+      "type": "heading",
+      "props": {
+        "kicker": "",
+        "text": "Skills",
+        "level": "h2",
+        "align": "left"
+      },
+      "style": {
+        "anim": "fade-up",
+        "bg": "",
+        "fg": "",
+        "pad": "s",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "bgdx2gi6n",
+      "type": "text",
+      "props": {
+        "body": "- IT Support\n- Google Workspace administration\n- Microsoft 365 administration\n- Asset Management\n- Front-end web development\n- Audio/Video Tech Support\n- Native Spanish/English speaker\n- Fluent in French",
+        "size": "normal",
+        "dropcap": false
+      },
+      "style": {
+        "anim": "fade-up",
+        "bg": "",
+        "fg": "",
+        "pad": "s",
+        "anchor": "skills"
+      }
+    }
+  ],
+  "rev": 1,
+  "created": "2026-12-04T16:03:02+00:00",
+  "updated": "2026-12-04T16:03:02+00:00",
+  "path": "profile",
+  "published": {
+    "path": "profile",
+    "at": "2026-12-04T16:03:02+00:00",
+    "rev": 1
+  },
+  "thumb": ""
+}

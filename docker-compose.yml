@@ -270,6 +270,38 @@ services:
     networks:
       - app_network
 
+  # Interactive posts, and Studio (the editor) at /studio/.
+  # Secrets come from 1Password (item "interactives-studio") through the .env that docker.yml writes.
+  interactives:
+    container_name: interactives
+    restart: always
+    build:
+      dockerfile: ./lifeofpablo-interactives/Dockerfile
+    volumes:
+      - ./lifeofpablo-interactives/www:/var/www/html
+    ports:
+      - "8128:80"
+    environment:
+      - STUDIO_SITE_URL=https://interactives.lifeofpablo.com/
+      - STUDIO_OIDC_ISSUER=https://idm.lifeofpablo.com/oauth2/openid/interactives-studio
+      - STUDIO_OIDC_CLIENT_ID=interactives-studio
+      - STUDIO_OIDC_CLIENT_SECRET=${STUDIO_OIDC_CLIENT_SECRET}
+      - STUDIO_OIDC_ALLOWED_EMAILS=${STUDIO_OIDC_ALLOWED_EMAILS}
+      - STUDIO_MEDIA_STORAGE=s3
+      - STUDIO_S3_KEY_ID=${STUDIO_S3_KEY_ID}
+      - STUDIO_S3_SECRET=${STUDIO_S3_SECRET}
+    # Optional extras kept only on the server, such as a backup STUDIO_PASSWORD_HASH.
+    env_file:
+      - path: ./lifeofpablo-interactives/.env
+        required: false
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.interactives.rule=Host(`interactives.lifeofpablo.com`)"
+      - "traefik.http.routers.interactives.entrypoints=websecure"
+      - "traefik.http.routers.interactives.tls.certresolver=myresolver"
+    networks:
+      - app_network
+
   yourls:
     image: yourls:1.10
     container_name: yourls

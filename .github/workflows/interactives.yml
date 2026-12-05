@@ -1,0 +1,39 @@
+name: Deploy interactives.lifeofpablo.com
+# The pages and Studio are served straight from the checkout (a volume), so a pull is enough.
+# Changes to the Dockerfile or nginx config rebuild the image through docker.yml instead.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lifeofpablo-interactives/www/**'
+      - '!lifeofpablo-interactives/www/**/*.md'
+jobs:
+  Deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Load secret
+        id: op-load-secret
+        uses: 1password/load-secrets-action@v1
+        with:
+          export-env: false
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          USERNAME: op://pablo/pabsnet2/username
+          PRIVATE_SSH_KEY: op://pablo/pabsnet2/private key
+          SERVER_HOST: op://pablo/pabsnet2/host
+
+      - name: Pull on the server
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ steps.op-load-secret.outputs.SERVER_HOST }}
+          username: ${{ steps.op-load-secret.outputs.USERNAME }}
+          key: ${{ steps.op-load-secret.outputs.PRIVATE_SSH_KEY }}
+          port: 22
+          script_stop: true
+          script: |
+            cd ~/pabsnet
+            git pull
+            # Studio (www-data, group 33) must be able to rewrite pages that came from git.
+            # Files Studio made itself belong to www-data and are skipped.
+            find lifeofpablo-interactives/www -user "$(id -u)" -exec chmod g+rwX {} + || true

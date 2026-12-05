@@ -1,0 +1,101 @@
+{
+  "id": "puzzlepiece1",
+  "title": "Placing Another Piece of the Puzzle",
+  "description": "",
+  "kicker": "",
+  "date": "",
+  "author": "Pablo Morales",
+  "theme": {
+    "preset": "",
+    "bg": "#ffffff",
+    "fg": "#111111",
+    "accent": "#d5008f",
+    "body": "classic",
+    "head": "sans"
+  },
+  "css": "",
+  "headCode": "",
+  "bodyCode": "",
+  "blocks": [
+    {
+      "id": "bii54dbat",
+      "type": "hero",
+      "props": {
+        "kicker": "",
+        "title": "Placing Another Piece of the Puzzle",
+        "subtitle": "",
+        "byline": "",
+        "image": "",
+        "video": "",
+        "overlay": 0,
+        "height": "full",
+        "align": "center"
+      },
+      "style": {
+        "anim": "none",
+        "bg": "#d5008f",
+        "fg": "#ffffff",
+        "pad": "none",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "bkat8vmyj",
+      "type": "text",
+      "props": {
+        "body": "The form of our letters, the older handwriting and inscriptions as much as the cuttings in use today, reflects a convention that has slowly solidified, an agreement hardened in many battles. Even after the Renaissance several European countries retained broken, blackletter national scripts in opposition to roman, the obligatory type for all Latin material; yet even today, I hope, the last word about Fraktur has not been spoken.",
+        "size": "normal",
+        "dropcap": false
+      },
+      "style": {
+        "anim": "fade-up",
+        "bg": "",
+        "fg": "",
+        "pad": "l",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "bmij2ij69",
+      "type": "quote",
+      "props": {
+        "text": "The punches of Claude Garamond, cut around 1530 in Paris, are simply unsurpassed in their clarity, readability and beauty.",
+        "cite": "",
+        "style": "big"
+      },
+      "style": {
+        "anim": "fade-up",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    },
+    {
+      "id": "bp1yvqh71",
+      "type": "text",
+      "props": {
+        "body": "Apart from that, the roman minuscule has been our way of writing for hundreds of years. What followed were merely fashionable variations, here and there even deformations, of the noble basic form, but no improvement whatever. The punches of Claude Garamond, cut around 1530 in Paris, are simply unsurpassed in their clarity, readability and beauty. Garamond appeared on the scene at a time when the occidental book, as an object, cast off its medieval ponderousness and took up the form which today is still the best: the slender and upright rectangular body, comprising folded sheets stitched or sewn at the back, in a cover whose protruding edges protect the trimmed pages.",
+        "size": "normal",
+        "dropcap": false
+      },
+      "style": {
+        "anim": "fade-up",
+        "bg": "",
+        "fg": "",
+        "pad": "m",
+        "anchor": ""
+      }
+    }
+  ],
+  "rev": 1,
+  "created": "2026-12-04T16:03:02+00:00",
+  "updated": "2026-12-04T16:03:02+00:00",
+  "path": "blog/placing-another-piece-of-the-puzzle",
+  "published": {
+    "path": "blog/placing-another-piece-of-the-puzzle",
+    "at": "2026-12-04T16:03:02+00:00",
+    "rev": 1
+  },
+  "thumb": ""
+}
