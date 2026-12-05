@@ -9,10 +9,13 @@ define('STUDIO_DIR', __DIR__);
 define('WEB_ROOT', dirname(__DIR__));
 const RESERVED_PATHS = ['studio', 'assets', 'media'];
 
-function studio_config(): array
+/** Settings that can be changed on Studio's Settings page (saved in data/settings.json). */
+const SETTINGS_KEYS = ['site_name', 'author', 'avatar', 'home', 'nav', 'webmention', 'lang'];
+
+function studio_config(bool $reload = false): array
 {
     static $cfg = null;
-    if ($cfg !== null) {
+    if ($cfg !== null && !$reload) {
         return $cfg;
     }
     $defaults = [
@@ -62,10 +65,104 @@ function studio_config(): array
             : (is_int($default) ? (int) $env : trim($env));
     }
     $cfg['data_dir'] = rtrim($cfg['data_dir'], '/');
+    // The Settings page wins over config.php, but not over the environment.
+    $saved = read_json($cfg['data_dir'] . '/settings.json') ?? [];
+    $cfg = array_replace($cfg, array_diff_key(array_intersect_key($saved, array_flip(SETTINGS_KEYS)), array_flip(locked_settings())));
     $cfg['site_url'] = rtrim($cfg['site_url'], '/') . '/';
     $cfg['oidc_issuer'] = rtrim($cfg['oidc_issuer'], '/');
     $cfg['oidc_allowed_emails'] = array_map('strtolower', (array) $cfg['oidc_allowed_emails']);
     return $cfg;
+}
+
+/** Settings the environment sets, which the Settings page can only show. */
+function locked_settings(): array
+{
+    return array_values(array_filter(SETTINGS_KEYS, function ($k) {
+        $v = getenv('STUDIO_' . strtoupper($k));
+        return $k !== 'nav' && $v !== false && trim($v) !== '';
+    }));
+}
+
+/** What the Settings page shows: editable values, which ones are locked, and how Studio is set up. */
+function settings_view(): array
+{
+    $c = studio_config();
+    $methods = login_methods();
+    return [
+        'values' => array_intersect_key($c, array_flip(SETTINGS_KEYS)),
+        'locked' => locked_settings(),
+        'info' => [
+            'siteUrl' => $c['site_url'],
+            'signIn' => array_map(fn($m) => $m === 'oidc' ? $c['oidc_label'] . ' (' . parse_url($c['oidc_issuer'], PHP_URL_HOST) . ')' : 'Password', $methods),
+            'who' => (string) ($_SESSION['who'] ?? ''),
+            'media' => media_driver() === 's3'
+                ? 'Backblaze B2: ' . $c['s3_bucket'] . '/' . trim($c['s3_prefix'], '/') . '/, shown from ' . $c['media_url']
+                : 'On this server, in www/media/',
+            'maxUploadMb' => (int) $c['max_upload_mb'],
+        ],
+    ];
+}
+
+/** Validates and saves Settings page values. Returns a list of problems (empty when saved). */
+function save_settings(array $in): array
+{
+    $locked = locked_settings();
+    $url = fn($v) => $v === '' || (bool) preg_match('~^https?://[^\s"<>]+$~i', $v);
+    $out = [];
+    $problems = [];
+    foreach (['site_name' => 80, 'author' => 80] as $k => $max) {
+        if (array_key_exists($k, $in)) {
+            $v = trim((string) $in[$k]);
+            if ($k === 'site_name' && $v === '') {
+                $problems[] = 'The site needs a name.';
+            } elseif (mb_strlen($v) > $max) {
+                $problems[] = "Keep the $k under $max characters.";
+            }
+            $out[$k] = $v;
+        }
+    }
+    foreach (['avatar' => 'Photo', 'home' => 'Home page', 'webmention' => 'Webmention endpoint'] as $k => $label) {
+        if (array_key_exists($k, $in)) {
+            $v = trim((string) $in[$k]);
+            if (!$url($v) || strlen($v) > 500) {
+                $problems[] = "$label must be a full http(s):// address.";
+            }
+            $out[$k] = $v;
+        }
+    }
+    if (array_key_exists('lang', $in)) {
+        $v = trim((string) $in['lang']);
+        if (!preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/', $v)) {
+            $problems[] = 'Language should be a code like en or es-MX.';
+        }
+        $out['lang'] = $v;
+    }
+    if (array_key_exists('nav', $in)) {
+        $nav = [];
+        foreach (array_slice((array) $in['nav'], 0, 8) as $item) {
+            $label = trim((string) ($item[0] ?? ''));
+            $href = trim((string) ($item[1] ?? ''));
+            if ($label === '' && $href === '') {
+                continue;
+            }
+            if ($label === '' || mb_strlen($label) > 30 || !($url($href) && $href !== '' || preg_match('~^/[^\s"<>]*$~', $href))) {
+                $problems[] = 'Each menu link needs a short name and an address.';
+                break;
+            }
+            $nav[] = [$label, $href];
+        }
+        $out['nav'] = $nav;
+    }
+    foreach ($locked as $k) {
+        unset($out[$k]);
+    }
+    if ($problems) {
+        return $problems;
+    }
+    $file = data_dir() . '/settings.json';
+    write_json($file, array_replace(read_json($file) ?? [], $out));
+    studio_config(true);
+    return [];
 }
 
 /** The sign-in methods that are fully set up. */

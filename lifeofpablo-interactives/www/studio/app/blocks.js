@@ -59,6 +59,40 @@ function videoEmbed(src) {
   return null;
 }
 
+/* ---------- Live data ----------
+   The same rules live in assets/story/story.js, which redraws "every visit" blocks in the browser.
+   Keep the two in step. */
+
+/** Follows a dotted path like "data.items.0" into JSON. */
+export function pickPath(data, path) {
+  return String(path || '').split('.').map((k) => k.trim()).filter(Boolean).reduce((o, k) => (o == null ? o : o[k]), data);
+}
+const asText = (v) => (v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+const fill = (tpl, item) => String(tpl || '').replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (_, k) => asText(k === '.' ? item : pickPath(item, k)));
+
+/** The inside of a Live data block, built from already-fetched JSON. */
+export function liveHtml(p, data) {
+  const value = pickPath(data, p.path);
+  const limit = Math.max(1, Math.min(200, num(p.limit, 10)));
+  if (p.show === 'number') {
+    const n = typeof value === 'number' ? value : parseFloat(asText(value));
+    if (!Number.isFinite(n)) return '<p class="s-live__empty">No number found there.</p>';
+    const d = Math.max(0, Math.min(4, num(p.decimals, 0)));
+    return `<div class="s-stats"><div class="s-stat"><p class="s-stat__num">${esc(p.prefix)}<span data-count="${n}" data-decimals="${d}">${n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}</span>${esc(p.suffix)}</p>${p.label ? `<p class="s-stat__label">${esc(p.label)}</p>` : ''}</div></div>`;
+  }
+  const rows = (Array.isArray(value) ? value : value == null ? [] : [value]).slice(0, limit);
+  if (!rows.length) return '<p class="s-live__empty">Nothing to show.</p>';
+  if (p.show === 'table') {
+    const first = rows.find((r) => r && typeof r === 'object') || {};
+    const cols = String(p.columns || '').split(',').map((c) => c.trim()).filter(Boolean);
+    const keys = cols.length ? cols : Object.keys(first).slice(0, 6);
+    if (!keys.length) return `<ul class="s-live__list">${rows.map((r) => `<li>${esc(asText(r))}</li>`).join('')}</ul>`;
+    return `<div class="s-live__scroll"><table class="s-live__table"><thead><tr>${keys.map((k) => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${keys.map((k) => `<td>${esc(asText(pickPath(r, k)))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  const tpl = p.template || '{{.}}';
+  return `<ul class="s-live__list">${rows.map((r) => `<li>${inline(esc(fill(tpl, r)))}</li>`).join('')}</ul>`;
+}
+
 /* ---------- Field helpers for the inspector ---------- */
 const F = {
   text: (key, label, extra = {}) => ({ key, label, type: 'text', ...extra }),
@@ -71,6 +105,7 @@ const F = {
   range: (key, label, min, max, step, extra = {}) => ({ key, label, type: 'range', min, max, step, ...extra }),
   media: (key, label, kind = 'image', extra = {}) => ({ key, label, type: 'media', kind, ...extra }),
   list: (key, label, fields, extra = {}) => ({ key, label, type: 'list', fields, ...extra }),
+  fetch: (key, label, extra = {}) => ({ key, label, type: 'fetch', ...extra }),
 };
 const WIDTHS = [['column', 'Text column'], ['wide', 'Wide'], ['full', 'Full bleed']];
 
@@ -101,6 +136,7 @@ const ICONS = {
   video: i('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>'),
   audio: i('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
   map: i('<path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>'),
+  live: i('<path d="M4 18V9M9 18V5M14 18v-7M19 18V3"/><path d="M3 21h18"/>'),
   quiz: i('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"/>'),
   details: i('<path d="M5 7h14M5 12h14M5 17h14"/><path d="m16 5 2 2-2 2"/>'),
   letter: i('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
@@ -252,6 +288,33 @@ ${p.height === 'full' ? '<span class="s-hero__cue" aria-hidden="true"></span>' :
     render: (p) => {
       const data = { lat: num(p.lat), lng: num(p.lng), zoom: num(p.zoom, 11), markers: (p.markers || []).filter((m) => m.lat !== '' && m.lng !== '').map((m) => ({ lat: num(m.lat), lng: num(m.lng), label: String(m.label || '') })) };
       return `<figure class="${widthCls(p.width)} s-figure"><div class="s-map s-map--${esc(p.height)}" data-map="${esc(JSON.stringify(data))}" role="img" aria-label="${esc(p.caption || 'Map')}"></div>${caption(p)}</figure>`;
+    },
+  },
+
+  live: {
+    label: 'Live data', group: 'Interactive', desc: 'Pull numbers or lists from an API',
+    defaults: () => ({ url: '', path: '', show: 'list', template: '**{{name}}**', columns: '', limit: 10, label: '', prefix: '', suffix: '', decimals: 0, title: '', note: '', refresh: 'publish', data: null, fetchedAt: '' }),
+    fields: [
+      F.text('url', 'API address', { placeholder: 'https://api.example.com/items.json', help: 'Any https:// address that returns JSON. Studio saves a copy of the data with the story.' }),
+      F.fetch('data', 'Data'),
+      F.text('path', 'Where the data is', { placeholder: 'results or data.items.0.price', help: 'Leave empty if the whole answer is the list or the number.' }),
+      F.select('show', 'Show it as', [['list', 'List'], ['table', 'Table'], ['number', 'Big number']]),
+      F.area('template', 'Each item (list)', { rows: 3, code: true, help: 'Use {{field}} for values, like **{{name}}**: {{score}} or [{{title}}]({{url}}).' }),
+      F.text('columns', 'Columns (table)', { placeholder: 'name, city, score', help: 'Leave empty to use the first six fields.' }),
+      F.num('limit', 'How many items', { min: 1, max: 200 }),
+      F.text('label', 'Label (big number)', { placeholder: 'people signed up' }),
+      F.text('prefix', 'Before the number', { placeholder: '$' }), F.text('suffix', 'After the number', { placeholder: '%' }),
+      F.num('decimals', 'Decimals', { min: 0, max: 4 }),
+      F.text('title', 'Title above it'), F.text('note', 'Source note', { placeholder: 'Data: City of Sacramento' }),
+      F.select('refresh', 'Update the data', [['publish', 'When I publish'], ['visit', 'Every time someone opens the page']], { help: 'Every visit needs an API that allows browser requests (CORS). Visitors can see the address, so keep keys out of it.' }),
+    ],
+    render: (p, ctx) => {
+      const live = p.refresh === 'visit' && ctx.mode !== 'edit' && /^https:\/\//i.test(p.url || '');
+      const cfg = live ? ` data-live="${esc(JSON.stringify({ url: p.url, path: p.path, show: p.show, template: p.template, columns: p.columns, limit: p.limit, prefix: p.prefix, suffix: p.suffix, decimals: p.decimals, label: p.label }))}"` : '';
+      const hasData = p.data !== null && p.data !== undefined;
+      if (!hasData && !live && ctx.mode === 'publish') return '';
+      const body = hasData ? liveHtml(p, p.data) : ctx.mode === 'edit' ? '<p class="s-placeholder">Paste an API address, then click Load data.</p>' : '';
+      return `<div class="${p.show === 'table' ? 's-wide' : 's-col'} s-live"${cfg}>${p.title ? `<h3 class="s-live__title">${esc(p.title)}</h3>` : ''}<div class="s-live__body">${body}</div>${p.note ? `<p class="s-live__note">${inline(esc(p.note))}</p>` : ''}</div>`;
     },
   },
 

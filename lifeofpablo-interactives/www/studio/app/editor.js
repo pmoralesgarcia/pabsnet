@@ -1,5 +1,5 @@
 // Studio editor: story list, drag-and-drop canvas, layers, inspector, media library, autosave and publishing.
-import { BLOCKS, GROUPS, STYLE_FIELDS, newBlock, iconFor, blockSummary, mediaUrl } from './blocks.js';
+import { BLOCKS, GROUPS, STYLE_FIELDS, newBlock, iconFor, blockSummary, mediaUrl, pickPath } from './blocks.js';
 import { renderPage, renderBlock, renderBlocks, themeCss, safeCss, THEMES, FONT_CHOICES, firstImage } from './render.js';
 
 const app = document.getElementById('app');
@@ -169,6 +169,7 @@ async function route() {
   try {
     if (!S.site) S.site = (await api.get('bootstrap')).config;
     if (m) await openEditor(m[1]);
+    else if (location.hash === '#/settings') await renderSettings();
     else await renderDashboard();
   } catch (err) {
     app.replaceChildren(h('div', { class: 'boot' }, h('p', {}, err.message), h('a', { class: 'btn', href: '#/' }, 'Back to stories')));
@@ -193,6 +194,7 @@ async function renderDashboard() {
       h('div', { class: 'brand' }, S.site.avatar ? h('img', { src: S.site.avatar, alt: '' }) : null, h('span', {}, 'Studio')),
       h('div', { class: 'grow' }),
       h('a', { class: 'btn ghost', href: BASE, target: '_blank', rel: 'noopener' }, 'View site'),
+      h('a', { class: 'btn ghost', href: '#/settings' }, 'Settings'),
       S.site.who && S.site.who !== 'password' ? h('span', { class: 'muted small who' }, S.site.who) : null,
       h('button', { class: 'btn ghost', type: 'button', onclick: () => $('#logout').submit() }, 'Sign out'),
       h('button', { class: 'btn primary', type: 'button', onclick: newStory }, svg(IC.plus), 'New story')),
@@ -224,11 +226,103 @@ function card(p) {
       h('p', { class: 'muted small' }, p.path ? '/' + p.path : 'No web address yet', ' · ', p.blocks + ' blocks · edited ' + ago(p.updated))),
     h('div', { class: 'card-actions' },
       p.published ? h('a', { class: 'btn small ghost', href: liveUrl(p.published.path), target: '_blank', rel: 'noopener' }, 'View') : null,
+      p.published ? h('button', { class: 'btn small ghost', type: 'button', onclick: async () => { if (await unpublish(p)) renderDashboard(); } }, 'Unpublish') : null,
       h('button', { class: 'btn small ghost', type: 'button', onclick: async () => { await api.post('duplicate', { id: p.id }); toast('Copied.'); renderDashboard(); } }, 'Duplicate'),
       h('button', { class: 'btn small ghost danger-text', type: 'button', onclick: async () => {
         if (!(await confirmDialog('Delete this story?', `“${p.title || 'Untitled'}” will be removed${p.published ? ' and taken offline' : ''}. A copy stays in the studio's revisions folder on the server.`))) return;
         await api.post('delete', { id: p.id }); toast('Deleted.'); renderDashboard();
       } }, 'Delete')));
+}
+
+/* ---------- Settings ---------- */
+const SETTING_LABELS = { site_name: 'Site name', author: 'Your name', avatar: 'Your photo', home: 'Home page', webmention: 'Webmention endpoint', lang: 'Language' };
+
+async function renderSettings() {
+  S.post = null; S.sel = null; S.fdoc = null;
+  document.title = 'Settings · Studio';
+  const main = h('main', { class: 'dash settings' }, h('p', { class: 'muted' }, 'Loading settings…'));
+  app.replaceChildren(
+    h('header', { class: 'dash-top' },
+      h('a', { class: 'icon-btn', href: '#/', title: 'All stories', 'aria-label': 'All stories' }, svg(IC.back, 18)),
+      h('div', { class: 'brand' }, h('span', {}, 'Settings')),
+      h('div', { class: 'grow' }),
+      h('a', { class: 'btn ghost', href: '#/' }, 'Stories')),
+    main);
+  const view = await api.get('settings');
+  const v = clone(view.values);
+  const locked = new Set(view.locked);
+  const lockNote = (k) => (locked.has(k) ? h('p', { class: 'field-help' }, `Set on the server (STUDIO_${k.toUpperCase()}), so it can't be changed here.`) : null);
+  const input = (k, extra = {}) => h('input', { id: 's-' + k, value: v[k] ?? '', disabled: locked.has(k) || null, oninput: (e) => { v[k] = e.target.value; }, ...extra });
+  const field = (k, help, extra) => h('div', { class: 'field' }, h('label', { for: 's-' + k }, SETTING_LABELS[k]), input(k, extra), help ? h('p', { class: 'field-help' }, help) : null, lockNote(k));
+
+  const navBox = h('div', { class: 'nav-rows' });
+  const drawNav = () => navBox.replaceChildren(
+    ...v.nav.map((item, i) => h('div', { class: 'nav-row' },
+      h('input', { value: item[0], placeholder: 'Blog', 'aria-label': `Link ${i + 1} name`, oninput: (e) => { v.nav[i][0] = e.target.value; } }),
+      h('input', { value: item[1], placeholder: 'https://lifeofpablo.com/blog', 'aria-label': `Link ${i + 1} address`, oninput: (e) => { v.nav[i][1] = e.target.value; } }),
+      btnIcon('up', 'Move up', () => { if (i) { [v.nav[i - 1], v.nav[i]] = [v.nav[i], v.nav[i - 1]]; drawNav(); } }),
+      btnIcon('x', 'Remove link', () => { v.nav.splice(i, 1); drawNav(); }))),
+    v.nav.length < 8 ? h('button', { type: 'button', class: 'btn small', onclick: () => { v.nav.push(['', '']); drawNav(); } }, svg(IC.plus), 'Add a link') : null);
+  drawNav();
+
+  const saveBtn = h('button', { type: 'button', class: 'btn primary', onclick: async () => {
+    saveBtn.disabled = true;
+    try {
+      const r = await api.post('settings', { values: v });
+      S.site = r.config;
+      toast(h('span', {}, 'Saved. Stories pick this up when they’re published again. ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); republishAll(); } }, 'Republish them now')), 'ok', 9000);
+    } catch (err) { toast(err.message, 'error', 7000); }
+    finally { saveBtn.disabled = false; }
+  } }, 'Save settings');
+
+  const info = view.info;
+  main.replaceChildren(
+    h('div', { class: 'dash-head' }, h('h1', {}, 'Settings'), h('p', { class: 'muted' }, 'How your stories are signed, linked and shown.')),
+    group('About you', [
+      field('site_name', 'Shown in Studio and in browser tabs.'),
+      field('author', 'The byline on new stories, and the name in the menu.'),
+      field('avatar', 'A square photo, used in the menu and on the homepage.', { placeholder: 'https://static.lifeofpablo.com/pabs-cropped.jpg' }),
+      field('lang', 'The language code for your pages, like en or es.', { placeholder: 'en' }),
+    ]),
+    group('Menu and links', [
+      field('home', 'Where your name and photo in the menu link to.', { placeholder: 'https://lifeofpablo.com/' }),
+      h('div', { class: 'field' }, h('label', {}, 'Menu links'), navBox, h('p', { class: 'field-help' }, 'Shown at the top of every story and the homepage. Up to 8.')),
+      field('webmention', 'Where replies and mentions of your stories go. Leave empty to turn it off.', { placeholder: 'https://indieauth.lifeofpablo.com/webmention.php' }),
+    ]),
+    h('div', { class: 'settings-save' }, saveBtn),
+    group('Published stories', [
+      h('p', { class: 'small' }, 'Menu links, your name and the webmention address are written into each page when it’s published. After changing them, republish to update every live story.'),
+      h('button', { type: 'button', class: 'btn', onclick: (e) => republishAll(e.currentTarget) }, 'Republish all stories'),
+    ]),
+    group('How Studio is set up', [
+      h('dl', { class: 'facts' },
+        h('dt', {}, 'Stories live at'), h('dd', {}, h('a', { href: info.siteUrl, target: '_blank', rel: 'noopener' }, info.siteUrl)),
+        h('dt', {}, 'Sign-in'), h('dd', {}, info.signIn.join(' and ') || 'None set up'),
+        info.who && info.who !== 'password' ? [h('dt', {}, 'Signed in as'), h('dd', {}, info.who)] : null,
+        h('dt', {}, 'Uploads go to'), h('dd', {}, info.media),
+        h('dt', {}, 'Largest upload'), h('dd', {}, info.maxUploadMb + ' MB')),
+      h('p', { class: 'field-help' }, 'These come from the server’s STUDIO_ settings (see studio/README.md).'),
+    ]));
+}
+
+/** Rebuilds every live story whose draft matches what's published, with the current settings. */
+async function republishAll(btn) {
+  if (btn) btn.disabled = true;
+  const t = toast('Republishing…', '', 0);
+  let done = 0; const skipped = [];
+  try {
+    const { posts } = await api.get('list');
+    const live = posts.filter((p) => p.published);
+    for (const p of live) {
+      if (p.published.rev !== p.rev) { skipped.push(p.title || 'Untitled'); continue; }
+      t.el.textContent = `Republishing ${done + 1} of ${live.length}…`;
+      const { post } = await api.get('get', { id: p.id });
+      await api.post('publish', { id: post.id, rev: post.rev, html: renderPage(post, S.site, { mode: 'publish' }) });
+      done++;
+    }
+    toast(`Republished ${done} ${done === 1 ? 'story' : 'stories'}.` + (skipped.length ? ` Skipped ${skipped.length} with unpublished changes: ${skipped.join(', ')}.` : ''), 'ok', 9000);
+  } catch (err) { toast(err.message, 'error', 7000); }
+  finally { t.close(); if (btn) btn.disabled = false; }
 }
 
 async function newStory() {
@@ -265,6 +359,7 @@ async function openEditor(id) {
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Undo and redo' }, btnIcon('undo', 'Undo (⌘Z)', undo, { id: 'undo' }), btnIcon('redo', 'Redo (⇧⌘Z)', redo, { id: 'redo' })),
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Screen size' }, ['desktop', 'tablet', 'phone'].map((d) => btnIcon(d, d[0].toUpperCase() + d.slice(1), () => setDevice(d), { 'data-device': d, 'aria-pressed': String(S.device === d) }))),
       h('button', { class: 'btn ghost', type: 'button', onclick: preview }, svg(IC.eye), 'Preview'),
+      h('button', { id: 'unpublish', class: 'btn ghost danger-text', type: 'button', onclick: () => unpublish(), hidden: !post.published }, 'Unpublish'),
       h('button', { id: 'publish', class: 'btn primary', type: 'button', onclick: publish }, 'Publish')),
     h('aside', { class: 'ed-left' },
       h('div', { class: 'tabs', role: 'tablist' }, [['add', 'Add'], ['layers', 'Layers'], ['post', 'Story']].map(([k, l]) => h('button', { type: 'button', role: 'tab', 'data-tab': k, 'aria-selected': String(S.tab === k), onclick: () => setTab(k) }, l))),
@@ -685,6 +780,8 @@ function updatePublishBtn() {
   const synced = p && p.rev === S.rev && S.saveState === 'saved';
   b.replaceChildren(...(synced ? [svg(IC.check), 'Published'] : [p ? 'Publish changes' : 'Publish']));
   b.classList.toggle('is-live', !!synced);
+  const off = $('#unpublish');
+  if (off) off.hidden = !p;
 }
 async function publish() {
   if (S.post.published && S.post.published.rev === S.rev && S.saveState === 'saved') return publishedMenu();
@@ -699,6 +796,7 @@ async function publishNow() {
   const b = $('#publish');
   b.disabled = true; b.textContent = 'Publishing…';
   try {
+    await refreshLiveData();
     if (!(await flush())) throw new Error('Could not save your changes first.');
     const html = renderPage(S.post, S.site, { mode: 'publish' });
     const r = await api.post('publish', { id: S.post.id, rev: S.rev, html });
@@ -713,17 +811,24 @@ async function publishedMenu() {
   const r = await dialog({
     title: 'This story is live',
     body: h('div', {}, h('p', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, url)), h('p', { class: 'muted small' }, 'Published ' + ago(S.post.published.at) + '. Changes you make are saved as a draft until you publish again. Use Publish again after a design or template change to rebuild the page.')),
-    actions: [{ label: 'Take offline', value: 'off', kind: 'danger-text ghost' }, { label: 'Publish again', value: 'again' }, { label: 'Copy link', value: 'copy' }, { label: 'Open', value: 'open', kind: 'primary' }],
+    actions: [{ label: 'Unpublish', value: 'off', kind: 'danger-text ghost' }, { label: 'Publish again', value: 'again' }, { label: 'Copy link', value: 'copy' }, { label: 'Open', value: 'open', kind: 'primary' }],
   });
   if (r === 'open') window.open(url, '_blank', 'noopener');
   if (r === 'copy') { await navigator.clipboard?.writeText(url); toast('Link copied.'); }
   if (r === 'off') unpublish();
   if (r === 'again') publishNow();
 }
-async function unpublish() {
-  if (!(await confirmDialog('Take this story offline?', 'The page will stop working at its address. The story stays here as a draft.', 'Take offline'))) return;
-  try { await api.post('unpublish', { id: S.post.id }); S.post.published = null; updatePublishBtn(); toast('Offline. It\'s a draft again.'); if (S.tab === 'post') renderLeft(); }
-  catch (err) { toast(err.message, 'error'); }
+/** Takes a story's page down. Works from the editor (no argument) or a dashboard card. */
+async function unpublish(p = S.post) {
+  if (!p?.published) return false;
+  if (!(await confirmDialog('Unpublish this story?', `The page at /${p.published.path}/ will stop working and drop off the homepage. The story stays in Studio as a draft, so you can publish it again any time.`, 'Unpublish'))) return false;
+  try {
+    await api.post('unpublish', { id: p.id });
+    p.published = null;
+    toast('Unpublished. It\'s a draft again.');
+    if (S.post && S.post.id === p.id) { S.post.published = null; updatePublishBtn(); if (S.tab === 'post') renderLeft(); }
+    return true;
+  } catch (err) { toast(err.message, 'error'); return false; }
 }
 function preview() {
   const w = window.open('', '_blank');
@@ -822,7 +927,7 @@ function storyPanel() {
         pathMsg,
         !p.path ? h('button', { type: 'button', class: 'btn small', onclick: () => { pathInput.value = suggested; setMeta('path', suggested); checkPath(suggested); } }, 'Use ' + suggested) : null),
       h('div', { class: 'field toggle-field' }, h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: !p.unlisted, onchange: (e) => setMeta('unlisted', !e.target.checked) }), h('span', { class: 'track' }), h('span', {}, 'List on the homepage')), h('p', { class: 'field-help' }, 'Turn off for pages like an about page. Publish again to apply.')),
-      pub ? h('p', { class: 'small' }, 'Live at ', h('a', { href: liveUrl(pub.path), target: '_blank', rel: 'noopener' }, '/' + pub.path), ' since ' + ago(pub.at) + '. ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); unpublish(); } }, 'Take offline')) : h('p', { class: 'muted small' }, 'Not published yet.'),
+      pub ? h('p', { class: 'small' }, 'Live at ', h('a', { href: liveUrl(pub.path), target: '_blank', rel: 'noopener' }, '/' + pub.path), ' since ' + ago(pub.at) + '. ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); unpublish(); } }, 'Unpublish')) : h('p', { class: 'muted small' }, 'Not published yet.'),
     ]),
     group('Look', [
       h('div', { class: 'themes' }, Object.entries(THEMES).map(([k, t]) => h('button', { type: 'button', class: 'theme' + (theme.preset === k ? ' is-on' : ''), style: `background:${t.bg};color:${t.fg}`, 'aria-pressed': String(theme.preset === k), onclick: () => { setTheme({ preset: k, ...t }); renderLeft(); } }, h('b', { style: `color:${t.accent}` }, 'Aa'), h('span', {}, t.label)))),
@@ -937,10 +1042,58 @@ function buildField(f, value, set, key, setAt) {
       break;
     case 'list':
       return listField(f, value || [], set, key, setAt);
+    case 'fetch':
+      return liveDataField(S.sel);
     default:
       control = h('input', { id, value: value ?? '', placeholder: f.placeholder || null, oninput: (e) => set(e.target.value) });
   }
   return h('div', { class: 'field' }, label, control, help);
+}
+
+/* ---------- Live data ---------- */
+/** What the data looks like, so it's clear what to put in "Where the data is" and {{fields}}. */
+function describeData(p) {
+  if (p.data === null || p.data === undefined) return 'Not loaded yet.';
+  const at = pickPath(p.data, p.path);
+  const kind = (v) => (Array.isArray(v) ? `a list of ${v.length}` : v === null ? 'empty' : typeof v === 'object' ? 'an object' : typeof v);
+  const sample = Array.isArray(at) ? at.find((x) => x && typeof x === 'object') : at;
+  const fields = sample && typeof sample === 'object' ? Object.keys(sample).slice(0, 12) : [];
+  const top = p.data && typeof p.data === 'object' && !Array.isArray(p.data) ? Object.keys(p.data).slice(0, 12) : [];
+  return [
+    `Loaded ${ago(p.fetchedAt)}. ${p.path ? `“${p.path}” is` : 'The answer is'} ${at === undefined ? 'not there' : kind(at)}.`,
+    fields.length ? ` Fields: ${fields.join(', ')}.` : '',
+    !p.path && top.length ? ` Top level: ${top.join(', ')}.` : '',
+  ].join('');
+}
+
+async function loadLiveData(id, { quiet = false } = {}) {
+  const b = findBlock(id);
+  if (!b || !b.props.url) { if (!quiet) toast('Paste an API address first.'); return false; }
+  try {
+    const r = await api.post('fetch_data', { url: b.props.url });
+    commit(null);
+    b.props.data = r.data; b.props.fetchedAt = r.at;
+    patchBlock(id, true);
+    if (S.sel === id) renderInspector();
+    if (!quiet) toast('Data loaded.', 'ok');
+    return true;
+  } catch (err) { toast((quiet ? 'Couldn’t update live data: ' : '') + err.message, 'error', 7000); return false; }
+}
+
+function liveDataField(id) {
+  const b = findBlock(id);
+  const status = h('p', { class: 'field-help live-status' }, describeData(b.props));
+  return h('div', { class: 'field' }, h('label', {}, 'Data'),
+    h('div', { class: 'live-row' },
+      h('button', { type: 'button', class: 'btn small', onclick: async (e) => { e.target.disabled = true; e.target.textContent = 'Loading…'; await loadLiveData(id); e.target.disabled = false; e.target.textContent = 'Load data'; } }, 'Load data'),
+      b.props.data != null ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => dialog({ title: 'The data Studio saved', wide: true, body: h('pre', { class: 'live-json' }, JSON.stringify(b.props.data, null, 2).slice(0, 20000)), actions: [{ label: 'Close', value: true }] }) }, 'See it') : null),
+    status);
+}
+
+/** Before publishing, refresh every Live data block that has an address. */
+async function refreshLiveData() {
+  const ids = S.post.blocks.filter((b) => b.type === 'live' && b.props.url).map((b) => b.id);
+  for (const id of ids) await loadLiveData(id, { quiet: true });
 }
 
 function mediaField(f, value, set) {

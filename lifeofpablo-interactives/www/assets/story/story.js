@@ -104,6 +104,60 @@
     }).catch(function () { els.forEach(function (el) { el.textContent = 'The map could not load.'; }); });
   }
 
+  /* Live data blocks set to update on every visit. The rules match liveHtml() in studio/app/blocks.js. */
+  var escHtml = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var safeHref = function (h) { h = String(h || '').trim(); return /^(https?:|mailto:|#|\/)/i.test(h) ? h : '#'; };
+  var inlineMd = function (s) {
+    return s.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, t, h) { return '<a href="' + escHtml(safeHref(h.replace(/&amp;/g, '&'))) + '">' + t + '</a>'; });
+  };
+  var pick = function (data, path) {
+    return String(path || '').split('.').map(function (k) { return k.trim(); }).filter(Boolean).reduce(function (o, k) { return o == null ? o : o[k]; }, data);
+  };
+  var asText = function (v) { return v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); };
+  var numOr = function (v, d) { return isFinite(+v) && v !== '' && v != null ? +v : d; };
+  function liveHtml(p, data) {
+    var value = pick(data, p.path);
+    var limit = Math.max(1, Math.min(200, numOr(p.limit, 10)));
+    if (p.show === 'number') {
+      var n = typeof value === 'number' ? value : parseFloat(asText(value));
+      if (!isFinite(n)) return '<p class="s-live__empty">No number found there.</p>';
+      var d = Math.max(0, Math.min(4, numOr(p.decimals, 0)));
+      return '<div class="s-stats"><div class="s-stat"><p class="s-stat__num">' + escHtml(p.prefix) + '<span>' + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) + '</span>' + escHtml(p.suffix) + '</p>' + (p.label ? '<p class="s-stat__label">' + escHtml(p.label) + '</p>' : '') + '</div></div>';
+    }
+    var rows = (Array.isArray(value) ? value : value == null ? [] : [value]).slice(0, limit);
+    if (!rows.length) return '<p class="s-live__empty">Nothing to show.</p>';
+    if (p.show === 'table') {
+      var first = rows.filter(function (r) { return r && typeof r === 'object'; })[0] || {};
+      var cols = String(p.columns || '').split(',').map(function (c) { return c.trim(); }).filter(Boolean);
+      var keys = cols.length ? cols : Object.keys(first).slice(0, 6);
+      if (!keys.length) return '<ul class="s-live__list">' + rows.map(function (r) { return '<li>' + escHtml(asText(r)) + '</li>'; }).join('') + '</ul>';
+      return '<div class="s-live__scroll"><table class="s-live__table"><thead><tr>' + keys.map(function (k) { return '<th>' + escHtml(k) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        rows.map(function (r) { return '<tr>' + keys.map(function (k) { return '<td>' + escHtml(asText(pick(r, k))) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    }
+    var tpl = p.template || '{{.}}';
+    return '<ul class="s-live__list">' + rows.map(function (r) {
+      var line = String(tpl).replace(/\{\{\s*([\w.-]+)\s*\}\}/g, function (_, k) { return asText(k === '.' ? r : pick(r, k)); });
+      return '<li>' + inlineMd(escHtml(line)) + '</li>';
+    }).join('') + '</ul>';
+  }
+  function live(root) {
+    if (editor || !window.fetch) return;
+    root.querySelectorAll('[data-live]').forEach(function (el) {
+      if (!once(el)) return;
+      var p; try { p = JSON.parse(el.getAttribute('data-live')); } catch (e) { return; }
+      if (!/^https:\/\//i.test(p.url || '')) return;
+      var body = el.querySelector('.s-live__body');
+      el.classList.add('is-loading');
+      fetch(p.url, { headers: { Accept: 'application/json' }, credentials: 'omit' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (data) { body.innerHTML = liveHtml(p, data); })
+        .catch(function () { /* Keep the copy saved when the story was published. */ })
+        .then(function () { el.classList.remove('is-loading'); });
+    });
+  }
+
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('.s-quiz__opts button');
     if (!btn) return;
@@ -121,7 +175,7 @@
   var Story = window.Story = {
     init: function (root) {
       root = root || document;
-      reveal(root); scrolly(root); compare(root); maps(root);
+      reveal(root); scrolly(root); compare(root); maps(root); live(root);
     },
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { Story.init(); });

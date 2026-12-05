@@ -85,6 +85,26 @@ Stories published from Studio exist only on the server: the posts are in `studio
 
 `../nginx/default.conf` blocks `studio/data/` and `studio/inc/`, and never runs PHP in `media/`.
 
+### Settings page
+
+**Settings** on the story list changes your name, photo, language, home page, menu links and webmention endpoint. They're saved in `data/settings.json`. A `STUDIO_` environment variable for the same setting wins, and the page shows it as locked. Published pages keep the old values until they're published again; **Republish all stories** does that in one go, and skips any story with unpublished changes.
+
+### Unpublishing
+
+**Unpublish** sits next to Publish in the editor, and on each published story in the list. It removes the page and its folder, and drops it off the homepage. The story stays in Studio as a draft.
+
+### Live data from APIs
+
+The **Live data** block (under Interactive) shows JSON from any `https://` API as a list, a table or a big number:
+
+1. Paste the API address and click **Load data**. Studio fetches it from the server and lists the fields it found.
+2. **Where the data is** points at the part you want, like `results`, `data.items` or `stats.total`. `length` gives the size of a list.
+3. For a list, write each line with `{{field}}`, like `**{{name}}**: {{score}}` or `[{{title}}]({{url}})`.
+
+Studio saves a copy of the data with the story and fetches it again every time you publish. Set **Update the data** to *every visit* to have readers' browsers fetch it when they open the page (the saved copy shows until it arrives, or if the API fails). That only works with APIs that allow browser requests (CORS), and visitors can see the address, so keep API keys out of it.
+
+The server only calls public addresses: it refuses private and local networks, and stops after 10 seconds or 2 MB.
+
 ### Custom code
 
 - The **Custom HTML** block puts any HTML, iframe or script in the middle of a story.
@@ -100,9 +120,9 @@ Stories published from Studio exist only on the server: the posts are in `studio
 | `studio/app/blocks.js` | Every block: its fields and its HTML. Add new block types here |
 | `studio/app/render.js` | Builds full pages and the themes |
 | `studio/app/editor.js` | The editor UI |
-| `assets/story/story.css`, `story.js` | Shared by every published story: styles, scroll animations, scrollytelling, counters, sliders, quizzes, maps |
-| `studio/data/` | Posts as JSON, plus a snapshot every few minutes (`revisions/`) |
-| `studio/inc/` | OIDC sign-in, JWT checks (both from pabs-fed) and the S3 uploader |
+| `assets/story/story.css`, `story.js` | Shared by every published story: styles, scroll animations, scrollytelling, counters, sliders, quizzes, maps, live data |
+| `studio/data/` | Posts as JSON, a snapshot every few minutes (`revisions/`), and the Settings page values |
+| `studio/inc/` | OIDC sign-in, JWT checks (both from pabs-fed), the S3 uploader, and the API fetcher for Live data |
 | `media/` | Uploaded photos, video and audio, when not using B2 |
 
 Published pages link to `assets/story/`, so style fixes there reach every story without republishing. If you change the page template in `render.js`, open each story, click Published, then Publish again.

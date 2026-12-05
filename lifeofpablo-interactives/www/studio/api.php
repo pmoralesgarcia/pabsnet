@@ -221,6 +221,30 @@ try {
             reply(['ok' => true]);
         })(),
 
+        'POST fetch_data' => (function () {
+            require_once __DIR__ . '/inc/Fetch.php';
+            $url = trim((string) (body()['url'] ?? ''));
+            if ($url === '' || strlen($url) > 2000) {
+                fail('Paste the address of a JSON API first.');
+            }
+            try {
+                reply(['data' => Studio\Fetch::json($url), 'at' => gmdate('c')]);
+            } catch (RuntimeException $e) {
+                fail($e->getMessage(), 422);
+            }
+        })(),
+
+        'GET settings' => reply(settings_view()),
+
+        'POST settings' => (function () {
+            $values = body()['values'] ?? null;
+            if (!is_array($values)) {
+                fail('Nothing to save.');
+            }
+            $problems = save_settings($values);
+            $problems ? fail(implode(' ', $problems), 422) : reply(settings_view() + ['config' => public_config()]);
+        })(),
+
         'GET media' => reply(['media' => list_media()]),
 
         'POST upload' => (function () {
