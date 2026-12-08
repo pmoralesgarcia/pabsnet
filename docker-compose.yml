@@ -492,6 +492,39 @@ services:
     networks:
       - app_network
 
+  # Nightly backup of the whole server to Backblaze B2: database dumps, this
+  # folder (site files, kanidm, letsencrypt, wishlist...) and the app data volumes.
+  # Run one now: docker compose run --rm backup now
+  backup:
+    build: ./backup
+    container_name: backup
+    restart: unless-stopped
+    depends_on:
+      - mariadb
+      - postgres
+    environment:
+      - TZ=America/Los_Angeles
+      - CRON_SCHEDULE=0 2 * * *
+      - B2_KEY_ID=${BACKUP_B2_KEY_ID}
+      - B2_APP_KEY=${BACKUP_B2_APP_KEY}
+      - B2_BUCKET_NAME=${BACKUP_B2_BUCKET_NAME}
+      - B2_ENDPOINT_URL=${BACKUP_B2_ENDPOINT_URL}
+      - REMOTE_DEST_PREFIX=pabsnet/
+      - MARIADB_HOST=mariadb
+      - MARIADB_USER=root
+      - MARIADB_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - POSTGRES_HOST=postgres
+      - POSTGRES_USER=miniflux
+      - POSTGRES_PASSWORD=${FRESHRSS_MYSQL_PASSWORD}
+    volumes:
+      # Read-only: the backup can never change what it backs up.
+      # The database volumes are left out on purpose; they're dumped instead.
+      - ./:/backup/data/pabsnet:ro
+      - selfauth_data2:/backup/data/volumes/selfauth_data2:ro
+      - login_data:/backup/data/volumes/login_data:ro
+    networks:
+      - app_network
+
 volumes:
   mariadb:
   miniflux-db:

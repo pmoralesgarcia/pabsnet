@@ -18,6 +18,7 @@ on:
       - 'lifeofpablo-interactives/Dockerfile'
       - 'lifeofpablo-interactives/start.sh'
       - 'lifeofpablo-interactives/nginx/**'
+      - 'backup/**'
 jobs:
   Build:
     name: Build
@@ -85,6 +86,10 @@ jobs:
           STUDIO_OIDC_ALLOWED_EMAILS: op://pablo/interactives-studio/STUDIO_OIDC_ALLOWED_EMAILS
           STUDIO_S3_KEY_ID: op://pablo/interactives-studio/STUDIO_S3_KEY_ID
           STUDIO_S3_SECRET: op://pablo/interactives-studio/STUDIO_S3_SECRET
+          BACKUP_B2_KEY_ID: op://pablo/backup/BACKUP_B2_KEY_ID
+          BACKUP_B2_APP_KEY: op://pablo/backup/BACKUP_B2_APP_KEY
+          BACKUP_B2_BUCKET_NAME: op://pablo/backup/BACKUP_B2_BUCKET_NAME
+          BACKUP_B2_ENDPOINT_URL: op://pablo/backup/BACKUP_B2_ENDPOINT_URL
 
       - name: executing remote ssh commands using password
         uses: appleboy/ssh-action@v1.0.0
@@ -148,6 +153,10 @@ jobs:
             STUDIO_OIDC_ALLOWED_EMAILS="${{ steps.op-load-secret.outputs.STUDIO_OIDC_ALLOWED_EMAILS }}"
             STUDIO_S3_KEY_ID="${{ steps.op-load-secret.outputs.STUDIO_S3_KEY_ID }}"
             STUDIO_S3_SECRET="${{ steps.op-load-secret.outputs.STUDIO_S3_SECRET }}"
+            BACKUP_B2_KEY_ID="${{ steps.op-load-secret.outputs.BACKUP_B2_KEY_ID }}"
+            BACKUP_B2_APP_KEY="${{ steps.op-load-secret.outputs.BACKUP_B2_APP_KEY }}"
+            BACKUP_B2_BUCKET_NAME="${{ steps.op-load-secret.outputs.BACKUP_B2_BUCKET_NAME }}"
+            BACKUP_B2_ENDPOINT_URL="${{ steps.op-load-secret.outputs.BACKUP_B2_ENDPOINT_URL }}"
             EOF
 
             # Build first: a failed build stops here and leaves the running stack up.
