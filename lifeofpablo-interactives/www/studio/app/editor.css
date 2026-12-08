@@ -275,3 +275,70 @@ body.is-dragging .frame { box-shadow: 0 0 0 2px var(--accent), 0 18px 50px -24px
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 560px) { .nav-row { grid-template-columns: 1fr auto auto; } .nav-row input:first-child { grid-column: 1 / -1; } .facts { grid-template-columns: 1fr; } }
+
+/* ---------- Phones ---------- */
+.sheet-head, .ed-bar, .ed-scrim { display: none; }
+
+@media (max-width: 760px) {
+  /* Phones zoom into inputs under 16px, so keep form text at 16px. */
+  input, textarea, select { font-size: 16px !important; }
+  .btn { min-height: 40px; }
+  .icon-btn { width: 40px; height: 40px; }
+
+  /* Story list and settings */
+  .dash-top { padding: 10px 12px; gap: 4px; flex-wrap: wrap; }
+  .dash-top .brand span { font-size: 16px; }
+  .dash-top a.btn[target="_blank"], .dash-top .who, .dash-top .sign-out { display: none; }
+  .dash-top .btn { padding-inline: 10px; }
+  .dash { padding: 22px 14px 64px; }
+  .dash-head h1 { font-size: 28px; }
+  .cards { grid-template-columns: 1fr; gap: 14px; }
+  .card-actions { flex-wrap: wrap; }
+  .settings .group-box { padding: 16px 14px; }
+
+  /* Dialogs become bottom sheets */
+  .backdrop { place-items: end stretch; padding: 0; }
+  .dialog, .dialog.wide { max-width: none; max-height: 88dvh; border-radius: 16px 16px 0 0; }
+  .dialog footer { flex-wrap: wrap; }
+  .templates { grid-template-columns: 1fr 1fr; }
+
+  /* Editor: the page full screen, a bar at the bottom, panels in sheets */
+  .ed { grid-template-columns: 100%; grid-template-rows: 52px 1fr calc(58px + env(safe-area-inset-bottom)); height: 100dvh; }
+  .ed-top { gap: 4px; padding: 0 6px; }
+  .ed-top .top-title { flex: 1; width: auto; min-width: 0; max-width: none; font-size: 16px !important; }
+  .ed-top .seg[aria-label="Screen size"], .ed-top .save-state, #unpublish, .ed-top .btn.ghost { display: none; }
+  .ed-top #publish { padding-inline: 12px; white-space: nowrap; }
+  .ed-canvas { grid-row: 2; padding: 0; }
+  .frame-wrap, .device-tablet .frame-wrap, .device-phone .frame-wrap { width: 100%; }
+  .frame, .device-phone .frame { border-radius: 0; box-shadow: none; }
+
+  .ed-bar { grid-row: 3; display: flex; justify-content: space-around; align-items: stretch; padding: 0 4px env(safe-area-inset-bottom); background: var(--panel); border-top: 1px solid var(--line); z-index: 40; }
+  .ed-bar button { all: unset; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ed-bar button[aria-pressed="true"] { color: var(--accent); }
+  .ed-bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 8px; }
+
+  .sheet { position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 35; max-height: min(74dvh, calc(100dvh - 120px)); border: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(0,0,0,.18); transform: translateY(calc(100% + 70px)); visibility: hidden; transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s .28s; }
+  .ed[data-sheet="add"] .ed-left, .ed[data-sheet="layers"] .ed-left, .ed[data-sheet="post"] .ed-left, .ed[data-sheet="edit"] .ed-right { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+  .sheet-head { display: flex; align-items: center; gap: 8px; position: relative; padding: 16px 8px 4px 16px; }
+  .sheet-grab { position: absolute; top: 6px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: var(--line); }
+  .sheet-title { flex: 1; margin: 0; font-size: 16px; font-weight: 700; }
+  .ed-left .tabs { display: none; }
+  .sheet .panel { padding: 8px 16px 20px; overscroll-behavior: contain; }
+  .ed-scrim { display: block; position: fixed; inset: 0 0 calc(58px + env(safe-area-inset-bottom)); z-index: 30; background: rgba(20,18,15,.25); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .ed[data-sheet="add"] .ed-scrim, .ed[data-sheet="layers"] .ed-scrim, .ed[data-sheet="post"] .ed-scrim { opacity: 1; pointer-events: auto; }
+  /* While editing a block, keep the page visible above the sheet. */
+  .ed[data-sheet="edit"] .ed-right { max-height: 58dvh; }
+
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .insp-head { position: sticky; top: -8px; z-index: 2; background: var(--panel); }
+}
+.lib-file.is-busy { animation: busy 1.4s ease-in-out infinite; }
+@keyframes busy { 50% { opacity: .45; } }
+
+/* Photo descriptions check */
+.alt-check { display: grid; gap: 14px; }
+.alt-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; }
+.alt-row img { width: 96px; height: 72px; object-fit: cover; border-radius: 6px; background: var(--soft); }
+.alt-row .field { margin: 0; }
+.alt-row input { width: 100%; }
+@media (max-width: 760px) { .alt-row { grid-template-columns: 64px minmax(0, 1fr); } .alt-row img { width: 64px; height: 48px; } }

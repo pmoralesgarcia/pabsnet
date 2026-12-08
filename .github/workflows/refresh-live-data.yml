@@ -1,0 +1,33 @@
+name: Refresh interactives live data
+# Refetches the Live data in published stories (like the Vinyls page) and rebuilds their pages.
+# Stories with unpublished changes are skipped. See lifeofpablo-interactives/www/studio/bin/refresh-live.php.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 10 * * *' # Every day around 2–3am Pacific.
+jobs:
+  Refresh:
+    name: Refresh
+    runs-on: ubuntu-latest
+    steps:
+      - name: Load secret
+        id: op-load-secret
+        uses: 1password/load-secrets-action@v1
+        with:
+          export-env: false
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          USERNAME: op://pablo/pabsnet2/username
+          PRIVATE_SSH_KEY: op://pablo/pabsnet2/private key
+          SERVER_HOST: op://pablo/pabsnet2/host
+
+      - name: Refresh on the server
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ steps.op-load-secret.outputs.SERVER_HOST }}
+          username: ${{ steps.op-load-secret.outputs.USERNAME }}
+          key: ${{ steps.op-load-secret.outputs.PRIVATE_SSH_KEY }}
+          port: 22
+          script_stop: true
+          script: |
+            docker exec -u www-data interactives php /var/www/html/studio/bin/refresh-live.php

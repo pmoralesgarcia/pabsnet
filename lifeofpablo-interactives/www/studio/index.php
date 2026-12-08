@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'logout') {
         $_SESSION = [];
         session_regenerate_id(true);
+        studio_hint(false);
         header('Location: ./');
         exit;
     } elseif ($action === 'oidc' && in_array('oidc', $methods, true)) {
@@ -47,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+studio_hint(is_authed());
 $v = fn(string $f) => e($f . '?v=' . @filemtime(__DIR__ . '/' . $f));
 ?><!doctype html>
 <html lang="en">

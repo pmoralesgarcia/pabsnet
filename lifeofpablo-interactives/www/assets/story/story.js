@@ -158,6 +158,68 @@
     });
   }
 
+  /* Catalog (a Live data style): search, sort, and a detail card for each item at #item-… */
+  function catalogs(root) {
+    root.querySelectorAll('[data-catalog]').forEach(function (cat) {
+      if (!once(cat)) return;
+      var grid = cat.querySelector('.s-cat__grid');
+      var items = [].slice.call(grid.children);
+      var search = cat.querySelector('[data-cat-search]');
+      var sort = cat.querySelector('[data-cat-sort]');
+      var count = cat.querySelector('[data-cat-count]');
+      var none = cat.querySelector('.s-cat__none');
+      var apply = function () {
+        var q = (search.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+        var by = sort.value;
+        var key = function (li) { return li.getAttribute('data-' + (by === 'by' ? 'by' : 'title')) || ''; };
+        var year = function (li) { return parseInt(li.getAttribute('data-year'), 10) || 0; };
+        items.sort(function (a, b) {
+          if (by === 'new' || by === 'old') {
+            var ya = year(a), yb = year(b);
+            if (!ya !== !yb) return ya ? -1 : 1; // Items without a year go last either way.
+            var d = by === 'new' ? yb - ya : ya - yb; if (d) return d;
+          }
+          return key(a).localeCompare(key(b), undefined, { numeric: true, sensitivity: 'base' });
+        });
+        var shown = 0;
+        items.forEach(function (li) {
+          var hay = li.getAttribute('data-search') || '';
+          var ok = q.every(function (w) { return hay.indexOf(w) !== -1; });
+          li.hidden = !ok; if (ok) shown++;
+          grid.appendChild(li);
+        });
+        count.textContent = shown;
+        none.hidden = shown > 0;
+      };
+      search.addEventListener('input', apply);
+      sort.addEventListener('change', apply);
+      if (editor) return;
+      var lastFocus = null;
+      var open = function (id, push) {
+        var card = id && cat.querySelector('#' + CSS.escape(id));
+        cat.querySelectorAll('.s-cat__detail.is-open').forEach(function (d) { d.classList.remove('is-open'); });
+        document.documentElement.classList.toggle('s-cat-open', !!card);
+        if (!card) { if (lastFocus) lastFocus.focus({ preventScroll: true }); return; }
+        card.classList.add('is-open');
+        var block = card.closest('[data-anim]'); if (block) block.classList.add('is-in'); // A fixed card can't show inside a faded or moved section.
+        if (push) history.pushState({ cat: id }, '', '#' + id);
+        var close = card.querySelector('.s-cat__close'); if (close) close.focus({ preventScroll: true });
+      };
+      cat.addEventListener('click', function (e) {
+        var a = e.target.closest('a');
+        if (a && a.closest('.s-cat__item')) { e.preventDefault(); lastFocus = a; open(a.getAttribute('href').slice(1), true); return; }
+        var closing = a && a.classList.contains('s-cat__close');
+        var backdrop = e.target.classList && e.target.classList.contains('s-cat__detail');
+        if (closing || backdrop) { e.preventDefault(); if (history.state && history.state.cat) history.back(); else { history.replaceState(null, '', location.pathname + location.search); open(null); } }
+      });
+      window.addEventListener('popstate', function () { open(location.hash.slice(1), false); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && cat.querySelector('.s-cat__detail.is-open')) { var c = cat.querySelector('.s-cat__detail.is-open .s-cat__close'); if (c) c.click(); }
+      });
+      if (/^#item-/.test(location.hash)) open(location.hash.slice(1), false);
+    });
+  }
+
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('.s-quiz__opts button');
     if (!btn) return;
@@ -172,12 +234,82 @@
     if (ex && ex.textContent.trim()) ex.hidden = false;
   });
 
+  /* An "Edit in Studio" button, only for someone signed in to Studio. The studio_hint cookie means
+     most visitors never trigger the check. */
+  function editButton() {
+    if (editor || !/(^|;\s*)studio_hint=1/.test(document.cookie) || !window.fetch) return;
+    fetch('/studio/whoami.php?path=' + encodeURIComponent(location.pathname), { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (me) {
+        if (!me.authed) return;
+        var a = document.createElement('a');
+        a.className = 's-edit';
+        a.href = '/' + (me.edit || me.studio);
+        a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m14 6 4 4"/></svg>';
+        a.appendChild(document.createTextNode(me.edit ? 'Edit in Studio' : 'Open Studio'));
+        document.body.appendChild(a);
+      })
+      .catch(function () {});
+  }
+
+  /* Webmentions: shows replies and mentions from the page's webmention endpoint at the end of the
+     story, and a form to send one. Reads the endpoint's public "?target=" API (like webmention.io). */
+  function mentions() {
+    var link = document.querySelector('link[rel="webmention"]');
+    var canonical = document.querySelector('link[rel="canonical"]');
+    var article = document.querySelector('article.h-entry');
+    if (editor || !link || !canonical || !article || !window.fetch || document.querySelector('.s-mentions')) return;
+    var endpoint = link.href;
+    var target = canonical.href;
+    var box = document.createElement('section');
+    box.className = 's-col s-mentions';
+    box.setAttribute('aria-label', 'Mentions');
+    var form = '<form class="s-mentions__form" method="post" action="' + escHtml(endpoint) + '">'
+      + '<label for="s-wm-source">Wrote about this story? Send the link to your post.</label>'
+      + '<div><input id="s-wm-source" type="url" name="source" required placeholder="https://your-site.com/post">'
+      + '<input type="hidden" name="target" value="' + escHtml(target) + '"><button type="submit">Send</button></div></form>';
+    box.innerHTML = form;
+    var foot = article.querySelector('.s-endnote');
+    article.insertBefore(box, foot || null);
+    box.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, btn = f.querySelector('button');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      // The endpoint is on another site, so its answer can't be read here; it checks the link itself.
+      fetch(endpoint, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(f)) })
+        .then(function () { f.innerHTML = '<p>Thanks! It shows up here once your post is checked for a link to this page.</p>'; })
+        .catch(function () { btn.disabled = false; btn.textContent = 'Send'; });
+    });
+    fetch(endpoint + (endpoint.indexOf('?') < 0 ? '?' : '&') + 'target=' + encodeURIComponent(target))
+      .then(function (r) { return r.ok ? r.json() : { children: [] }; })
+      .then(function (d) {
+        var items = (d.children || []).filter(function (m) { return m && /^https?:\/\//.test(m.url || ''); });
+        if (!items.length) return;
+        var html = '<h2 class="s-mentions__title">' + items.length + (items.length === 1 ? ' mention' : ' mentions') + '</h2><ol class="s-mentions__list">';
+        items.slice(0, 50).forEach(function (m) {
+          var a = m.author || {};
+          var name = a.name || (m.url.replace(/^https?:\/\//, '').split('/')[0]);
+          var when = m.published || m['wm-received'];
+          var date = when && !isNaN(Date.parse(when)) ? new Date(when).toLocaleDateString(document.documentElement.lang || 'en', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+          var text = m.content && m.content.text ? String(m.content.text) : (m.name || '');
+          if (text.length > 280) text = text.slice(0, 277) + '…';
+          html += '<li class="s-mention">'
+            + (/^https:\/\//.test(a.photo || '') ? '<img src="' + escHtml(a.photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="s-mention__initial" aria-hidden="true">' + escHtml(name.charAt(0).toUpperCase()) + '</span>')
+            + '<div><p class="s-mention__by">' + (/^https?:\/\//.test(a.url || '') ? '<a href="' + escHtml(a.url) + '" rel="nofollow ugc">' + escHtml(name) + '</a>' : escHtml(name))
+            + ' <a class="s-mention__date" href="' + escHtml(m.url) + '" rel="nofollow ugc">' + escHtml(date || 'link') + '</a></p>'
+            + (text ? '<p class="s-mention__text">' + escHtml(text) + '</p>' : '') + '</div></li>';
+        });
+        box.insertAdjacentHTML('afterbegin', html + '</ol>');
+      })
+      .catch(function () {});
+  }
+
   var Story = window.Story = {
     init: function (root) {
       root = root || document;
-      reveal(root); scrolly(root); compare(root); maps(root); live(root);
+      reveal(root); scrolly(root); compare(root); maps(root); live(root); catalogs(root);
     },
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { Story.init(); });
-  else Story.init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { Story.init(); editButton(); mentions(); });
+  else { Story.init(); editButton(); mentions(); }
 })();

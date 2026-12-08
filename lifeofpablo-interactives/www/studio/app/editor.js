@@ -22,6 +22,8 @@ function h(tag, attrs, ...kids) {
   return el;
 }
 const $ = (sel, root = document) => root.querySelector(sel);
+/** Phones get one column: the page full screen, with panels in sheets that slide up from a bottom bar. */
+const phone = window.matchMedia('(max-width: 760px)');
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const svg = (d, size = 16) => h('span', { class: 'ico', html: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>` });
 const IC = {
@@ -61,8 +63,9 @@ const api = {
   },
   get(action, params) { return this.call(action, { params }); },
   post(action, body) { return this.call(action, { method: 'POST', body }); },
-  upload(file, onProgress) {
-    return new Promise((ok, no) => {
+  async upload(file, onProgress) {
+    file = await shrinkImage(file);
+    const media = await new Promise((ok, no) => {
       const x = new XMLHttpRequest();
       x.open('POST', 'api.php?action=upload');
       x.setRequestHeader('X-CSRF', window.STUDIO.csrf);
@@ -74,8 +77,89 @@ const api = {
       x.onerror = () => no(new Error('The upload failed. Check your connection.'));
       const fd = new FormData(); fd.append('file', file); x.send(fd);
     });
+    if (media.processing) watchVideo(media);
+    return media;
   },
 };
+
+/* ---------- Lighter uploads ---------- */
+/**
+ * Scales big photos down in the browser before they upload, so uploads from a phone are quick.
+ * The server does the same again (and strips metadata), so this is only a head start.
+ */
+async function shrinkImage(file) {
+  const max = S.site?.imageMaxPx || 2400;
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) || !window.createImageBitmap) return file;
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { return file; }
+  const big = Math.max(bmp.width, bmp.height) > max;
+  if (!big && file.size < 1.5e6 && !/heic|heif/i.test(file.type)) { bmp.close?.(); return file; }
+  const k = big ? max / Math.max(bmp.width, bmp.height) : 1;
+  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close?.();
+  const png = file.type === 'image/png';
+  const blob = await new Promise((r) => canvas.toBlob(r, png ? 'image/png' : 'image/jpeg', 0.86));
+  if (!blob || (blob.size >= file.size && !big)) return file;
+  const name = file.name.replace(/\.[^.]+$/, '') + (png ? '.png' : '.jpg');
+  return new File([blob], name, { type: blob.type, lastModified: Date.now() });
+}
+
+/* Videos are converted to MP4 on the server after they upload. Check back until each one is done. */
+const converting = new Map(); // job id -> media info
+function watchVideo(media) {
+  converting.set(media.job, media);
+  toast(`Converting ${media.name.replace(/-[0-9a-f]{8}\.mp4$/, '')} to MP4 so every browser can play it. Keep working; it shows up when it's ready.`, '', 9000);
+  clearTimeout(watchVideo.timer);
+  watchVideo.timer = setTimeout(checkVideos, 4000);
+}
+async function checkVideos() {
+  if (!converting.size) return;
+  let jobs = [];
+  try { jobs = (await api.get('video_jobs')).jobs; } catch { /* try again shortly */ }
+  for (const j of jobs) {
+    if (!converting.has(j.id) || j.status === 'processing') continue;
+    converting.delete(j.id);
+    if (j.status === 'failed') { toast(j.error || 'A video could not be converted.', 'error', 12000); continue; }
+    toast(`Your video is ready (${sizeLabel(j.size || 0)}).`, 'ok');
+    videoReady(j);
+  }
+  if (converting.size) watchVideo.timer = setTimeout(checkVideos, 5000);
+}
+/** Shows a finished video on the canvas, and gives blocks that use it the poster frame. */
+function videoReady(job) {
+  if (!S.post) return;
+  let touched = false;
+  for (const b of S.post.blocks) {
+    if (b.type === 'video' && b.props.src === job.url && !b.props.poster && job.posterUrl) { b.props.poster = job.posterUrl; touched = true; }
+    if (b.type === 'hero' && b.props.video === job.url && !b.props.image && job.posterUrl) { b.props.image = job.posterUrl; touched = true; }
+  }
+  if (touched) commit(null);
+  mount();
+  renderInspector();
+}
+/** When a converted video is chosen for a block without a poster, use the frame Studio saved for it. */
+function addPosterFor(id, url) {
+  const b = id && findBlock(id);
+  if (!b || !/-[0-9a-f]{8}\.mp4$/.test(url || '')) return;
+  const field = b.type === 'video' ? 'poster' : b.type === 'hero' ? 'image' : null;
+  if (!field || b.props[field]) return;
+  const poster = url.replace(/\.mp4$/, '-poster.jpg');
+  const probe = new Image();
+  probe.onload = () => { if (!b.props[field] && findBlock(id)) { setProp(id, [field], poster); if (S.sel === id) renderInspector(); } };
+  probe.src = mediaUrl(poster, BASE);
+}
+
+/** True (and explains) when the story uses a video that is still converting. */
+function waitingForVideo() {
+  const json = JSON.stringify(S.post?.blocks || []);
+  const busy = [...converting.values()].find((m) => json.includes(m.url));
+  if (busy) toast('A video in this story is still converting. Publish when it says it’s ready.', 'error', 7000);
+  return !!busy;
+}
+const sizeLabel = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 
 /* ---------- Toasts and dialogs ---------- */
 const toasts = h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' });
@@ -196,7 +280,7 @@ async function renderDashboard() {
       h('a', { class: 'btn ghost', href: BASE, target: '_blank', rel: 'noopener' }, 'View site'),
       h('a', { class: 'btn ghost', href: '#/settings' }, 'Settings'),
       S.site.who && S.site.who !== 'password' ? h('span', { class: 'muted small who' }, S.site.who) : null,
-      h('button', { class: 'btn ghost', type: 'button', onclick: () => $('#logout').submit() }, 'Sign out'),
+      h('button', { class: 'btn ghost sign-out', type: 'button', onclick: () => $('#logout').submit() }, 'Sign out'),
       h('button', { class: 'btn primary', type: 'button', onclick: newStory }, svg(IC.plus), 'New story')),
     h('main', { class: 'dash' },
       h('div', { class: 'dash-head' }, h('h1', {}, 'Stories'), h('p', { class: 'muted' }, 'Interactive posts for ', h('a', { href: S.site.siteUrl, target: '_blank', rel: 'noopener' }, S.site.siteUrl.replace(/^https?:\/\//, '')))),
@@ -246,6 +330,7 @@ async function renderSettings() {
       h('a', { class: 'icon-btn', href: '#/', title: 'All stories', 'aria-label': 'All stories' }, svg(IC.back, 18)),
       h('div', { class: 'brand' }, h('span', {}, 'Settings')),
       h('div', { class: 'grow' }),
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => $('#logout').submit() }, 'Sign out'),
       h('a', { class: 'btn ghost', href: '#/' }, 'Stories')),
     main);
   const view = await api.get('settings');
@@ -361,15 +446,51 @@ async function openEditor(id) {
       h('button', { class: 'btn ghost', type: 'button', onclick: preview }, svg(IC.eye), 'Preview'),
       h('button', { id: 'unpublish', class: 'btn ghost danger-text', type: 'button', onclick: () => unpublish(), hidden: !post.published }, 'Unpublish'),
       h('button', { id: 'publish', class: 'btn primary', type: 'button', onclick: publish }, 'Publish')),
-    h('aside', { class: 'ed-left' },
+    h('aside', { class: 'ed-left sheet', 'aria-label': 'Blocks and story settings' },
+      sheetHead('left'),
       h('div', { class: 'tabs', role: 'tablist' }, [['add', 'Add'], ['layers', 'Layers'], ['post', 'Story']].map(([k, l]) => h('button', { type: 'button', role: 'tab', 'data-tab': k, 'aria-selected': String(S.tab === k), onclick: () => setTab(k) }, l))),
       h('div', { id: 'left', class: 'panel' })),
     h('main', { class: 'ed-canvas', onclick: (e) => { if (e.target.classList.contains('ed-canvas') || e.target.classList.contains('frame-wrap')) select(null); } }, h('div', { class: 'frame-wrap' }, S.frame)),
-    h('aside', { class: 'ed-right' }, h('div', { id: 'inspector', class: 'panel' }))));
+    h('aside', { class: 'ed-right sheet', 'aria-label': 'Block settings' }, sheetHead('right'), h('div', { id: 'inspector', class: 'panel' })),
+    h('div', { class: 'ed-scrim', onclick: closeSheet }),
+    h('nav', { class: 'ed-bar', 'aria-label': 'Editor' },
+      [['add', 'Add', IC.plus], ['layers', 'Layers', '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>'], ['edit', 'Edit', '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m14 6 4 4"/>'], ['post', 'Story', '<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/>']].map(([k, label, d]) =>
+        h('button', { type: 'button', 'data-sheet': k, 'aria-pressed': 'false', onclick: () => (S.sheet === k ? closeSheet() : openSheet(k)) }, svg(d, 20), h('span', {}, label))),
+      h('button', { type: 'button', onclick: preview }, svg(IC.eye, 20), h('span', {}, 'Preview')))));
+  S.sheet = null;
 
   renderLeft(); renderInspector(); showSave(); updatePublishBtn(); updateHistoryBtns();
   mount();
 }
+
+const SHEET_TITLES = { add: 'Add a block', layers: 'Layers', post: 'Story settings', edit: 'Edit block' };
+function sheetHead(side) {
+  return h('div', { class: 'sheet-head' },
+    h('span', { class: 'sheet-grab', 'aria-hidden': 'true' }),
+    h('h2', { class: 'sheet-title', 'data-side': side }),
+    btnIcon('x', 'Close', closeSheet));
+}
+/** On phones, shows one panel as a sheet: add, layers or post (the left panel's tabs), or edit (the inspector). */
+function openSheet(k) {
+  if (!phone.matches) { if (k !== 'edit') setTab(k); return; }
+  if (k !== 'edit') setTab(k);
+  S.sheet = k;
+  const ed = $('.ed');
+  if (ed) ed.dataset.sheet = k;
+  $$('.sheet-title').forEach((t) => { t.textContent = t.dataset.side === 'right' ? SHEET_TITLES.edit : SHEET_TITLES[S.tab]; });
+  $$('.ed-bar [data-sheet]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sheet === k)));
+  // Room under the page, so even the last block can scroll up above the sheet.
+  S.fdoc?.documentElement.classList.toggle('ed-sheet-pad', k === 'edit');
+  if (k === 'edit' && S.sel) setTimeout(() => scrollFrameTo(S.sel), 60);
+}
+function closeSheet() {
+  S.sheet = null;
+  S.fdoc?.documentElement.classList.remove('ed-sheet-pad');
+  const ed = $('.ed');
+  if (ed) ed.dataset.sheet = '';
+  $$('.ed-bar [data-sheet]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+}
+phone.addEventListener('change', () => { if (!phone.matches) closeSheet(); });
 
 function setTab(k) { S.tab = k; renderLeft(); }
 function setDevice(d) {
@@ -393,6 +514,8 @@ const FRAME_CSS = `
 .ed-drop{position:absolute;left:12px;right:12px;height:4px;margin-top:-2px;border-radius:4px;background:#4078ff;box-shadow:0 0 0 3px rgba(64,120,255,.25);z-index:100;pointer-events:none}
 .ed-empty{margin:40px auto;max-width:640px;padding:70px 24px;border:2px dashed rgba(127,127,127,.4);border-radius:12px;text-align:center;font:500 15px/1.5 -apple-system,system-ui,sans-serif;opacity:.7}
 .is-dragging [data-bid]::after{border-color:transparent!important}
+.ed-sheet-pad body{padding-bottom:62vh}
+@media (pointer:coarse){.ed-tools{top:8px;right:8px;gap:4px;padding:4px}.ed-tools button{width:40px;height:40px}.ed-tools [data-ed=drag],.ed-tools .ed-name{display:none}[data-bid]:hover::after{border-color:transparent}[data-bid].ed-sel::after{border-color:#4078ff}}
 `;
 const toolIcon = (d) => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 
@@ -409,6 +532,7 @@ function onFrameLoad() {
   if (!doc?.body) return;
   S.fdoc = doc;
   doc.head.append(Object.assign(doc.createElement('style'), { textContent: FRAME_CSS }));
+  if (S.sheet === 'edit') doc.documentElement.classList.add('ed-sheet-pad');
   doc.addEventListener('click', onFrameClick, true);
   doc.addEventListener('dblclick', (e) => { if (e.target.closest('[data-bid]')) setTimeout(() => $('#inspector .field input, #inspector .field textarea')?.focus(), 0); });
   doc.addEventListener('dragstart', onFrameDragStart);
@@ -488,13 +612,16 @@ function onFrameClick(e) {
   if (e.target.closest('a')) e.preventDefault();
   const b = e.target.closest('[data-bid]');
   select(b ? b.dataset.bid : null);
+  if (phone.matches) (b ? openSheet('edit') : closeSheet());
 }
 
 function scrollFrameTo(id) {
   const el = S.fdoc?.querySelector(`[data-bid="${CSS.escape(id)}"]`);
   if (!el) return;
-  const r = el.getBoundingClientRect(), vh = S.frame.contentWindow.innerHeight;
-  if (r.top < 0 || r.top > vh - 80) S.frame.contentWindow.scrollTo({ top: S.frame.contentWindow.scrollY + r.top - 40, behavior: 'smooth' });
+  const r = el.getBoundingClientRect();
+  // On phones the edit sheet covers the lower part of the page, so only the top ~40% is visible.
+  const vh = S.frame.contentWindow.innerHeight * (phone.matches && S.sheet === 'edit' ? 0.4 : 1);
+  if (r.top < 0 || r.top > vh - 80) S.frame.contentWindow.scrollTo({ top: S.frame.contentWindow.scrollY + r.top - (phone.matches ? 12 : 40), behavior: 'smooth' });
 }
 
 /* ---------- Drag and drop ---------- */
@@ -787,7 +914,42 @@ async function publish() {
   if (S.post.published && S.post.published.rev === S.rev && S.saveState === 'saved') return publishedMenu();
   return publishNow();
 }
+/** Photos readers would miss without a description: [{ id, path, src, label }]. Cover photos are decoration, so they're skipped. */
+function photosWithoutAlt() {
+  const out = [];
+  const check = (b, path, src, alt, label) => { if (src && !String(alt || '').trim()) out.push({ id: b.id, path, src, label }); };
+  for (const b of S.post.blocks) {
+    const p = b.props || {};
+    if (b.type === 'image' || b.type === 'mediatext') check(b, ['alt'], p.src, p.alt, BLOCKS[b.type].label);
+    if (b.type === 'gallery') (p.items || []).forEach((it, i) => check(b, ['items', i, 'alt'], it.src, it.alt, `Gallery, photo ${i + 1}`));
+    if (b.type === 'scrolly') (p.steps || []).forEach((st, i) => check(b, ['steps', i, 'alt'], st.image, st.alt, `Scrollytelling, step ${i + 1}`));
+  }
+  return out;
+}
+
+/** Offers to describe photos before publishing. Resolves false to stop publishing. */
+async function describePhotos() {
+  const missing = photosWithoutAlt();
+  if (!missing.length) return true;
+  const values = missing.map(() => '');
+  const r = await dialog({
+    title: missing.length === 1 ? 'One photo has no description' : `${missing.length} photos have no description`, wide: true,
+    body: h('div', { class: 'alt-check' },
+      h('p', { class: 'small' }, 'People using screen readers hear this instead of seeing the photo, and it shows if a photo fails to load. Say what matters in it, in a sentence.'),
+      missing.map((m, i) => h('div', { class: 'alt-row' },
+        h('img', { src: mediaUrl(m.src, BASE), alt: '', loading: 'lazy' }),
+        h('div', { class: 'field' }, h('label', { for: 'alt-' + i }, m.label), h('input', { id: 'alt-' + i, placeholder: 'A red tram crossing a bridge at dusk', oninput: (e) => { values[i] = e.target.value; } }))))),
+    actions: [{ label: 'Cancel', value: null }, { label: 'Publish anyway', value: 'skip', kind: 'ghost' }, { label: 'Save and publish', value: 'save', kind: 'primary' }],
+  });
+  if (!r) return false;
+  if (r === 'save') missing.forEach((m, i) => { if (values[i].trim()) setProp(m.id, m.path, values[i].trim()); });
+  if (S.sel) renderInspector();
+  return true;
+}
+
 async function publishNow() {
+  if (waitingForVideo()) return;
+  if (!(await describePhotos())) return;
   if (!S.post.path) {
     setTab('post');
     setTimeout(() => $('#f-path')?.focus(), 50);
@@ -852,11 +1014,11 @@ function renderLayersIfOpen() { if (S.tab === 'layers') renderLeft(); }
 function addPanel() {
   const at = () => (S.sel ? indexOf(S.sel) + 1 : S.post.blocks.length);
   return h('div', { class: 'add' },
-    h('p', { class: 'hint' }, 'Drag a block onto the page, or click to add it below the selected one. You can also drop photos straight onto the page.'),
+    h('p', { class: 'hint' }, phone.matches ? 'Tap a block to add it below the one you selected.' : 'Drag a block onto the page, or click to add it below the selected one. You can also drop photos straight onto the page.'),
     GROUPS.map((g) => h('section', {},
       h('h3', { class: 'group' }, g),
       h('div', { class: 'tiles' }, Object.entries(BLOCKS).filter(([, d]) => d.group === g).map(([type, d]) =>
-        h('button', { type: 'button', class: 'tile', draggable: 'true', title: d.desc, ondragstart: (e) => startDrag(e, { kind: 'new', type }), onclick: () => insertBlock(newBlock(type), at()) },
+        h('button', { type: 'button', class: 'tile', draggable: 'true', title: d.desc, ondragstart: (e) => startDrag(e, { kind: 'new', type }), onclick: () => { insertBlock(newBlock(type), at()); if (phone.matches) openSheet('edit'); } },
           h('span', { class: 'tile-ico', html: iconFor(type) }), h('span', {}, d.label)))))));
 }
 
@@ -879,7 +1041,7 @@ function layersPanel() {
 
   S.post.blocks.forEach((b, i) => list.append(h('li', { class: 'layer' + (b.id === S.sel ? ' is-sel' : ''), 'data-id': b.id, draggable: 'true', ondragstart: (e) => startDrag(e, { kind: 'move', id: b.id }) },
     h('span', { class: 'layer-grip' }, svg(IC.grip, 14)),
-    h('button', { type: 'button', class: 'layer-main', onclick: () => select(b.id, true) },
+    h('button', { type: 'button', class: 'layer-main', onclick: () => { select(b.id, true); if (phone.matches) openSheet('edit'); } },
       h('span', { class: 'layer-ico', html: iconFor(b.type) }),
       h('span', { class: 'layer-text' }, h('strong', {}, BLOCKS[b.type]?.label || b.type), h('span', { class: 'layer-sum' }, blockSummary(b)))),
     h('span', { class: 'layer-acts' }, btnIcon('up', 'Move up', () => moveBy(b.id, -1), { disabled: i === 0 }), btnIcon('down', 'Move down', () => moveBy(b.id, 1), { disabled: i === S.post.blocks.length - 1 }), btnIcon('copy', 'Duplicate', () => duplicateBlock(b.id)), btnIcon('trash', 'Delete', () => removeBlock(b.id))))));
@@ -1106,7 +1268,7 @@ function mediaField(f, value, set) {
     wrap.replaceChildren(
       h('div', { class: 'media-thumb' + (v ? '' : ' empty') }, isImg ? h('img', { src: url, alt: '' }) : v ? h('span', { class: 'small' }, name) : h('span', { class: 'small muted' }, kind === 'image' ? 'No photo' : 'Nothing yet')),
       h('div', { class: 'media-acts' },
-        h('button', { type: 'button', class: 'btn small', onclick: async () => { const u = await mediaLibrary(kind); if (u != null) { set(u); draw(u); } } }, v ? 'Change…' : 'Choose…'),
+        h('button', { type: 'button', class: 'btn small', onclick: async () => { const u = await mediaLibrary(kind); if (u != null) { set(u); draw(u); if (kind === 'video') addPosterFor(S.sel, u); } } }, v ? 'Change…' : 'Choose…'),
         v ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => { set(''); draw(''); } }, 'Remove') : null),
       h('input', { class: 'media-url', value: v || '', placeholder: kind === 'video' ? 'Or paste a YouTube, Vimeo or video link' : 'Or paste a link', 'aria-label': f.label + ' link', onchange: (e) => { set(e.target.value.trim()); draw(e.target.value.trim()); } }));
   };
@@ -1181,8 +1343,8 @@ async function mediaLibrary(kind = 'image') {
     const shown = items.filter((m) => filter === 'all' || m.kind === filter);
     grid.replaceChildren(...(shown.length ? shown.map((m) => h('div', { class: 'lib-item' },
       h('button', { type: 'button', class: 'lib-pick', title: m.name, onclick: () => choose(m.url) },
-        m.kind === 'image' ? h('img', { src: mediaUrl(m.url, BASE), alt: '', loading: 'lazy' }) : h('span', { class: 'lib-file' }, m.kind === 'video' ? '▶' : '♪', h('small', {}, m.name)),
-        h('span', { class: 'lib-meta' }, m.w ? `${m.w}×${m.h} · ` : '', Math.max(1, Math.round(m.size / 1024)) + ' KB')),
+        m.kind === 'image' ? h('img', { src: mediaUrl(m.url, BASE), alt: '', loading: 'lazy' }) : h('span', { class: 'lib-file' + (m.processing ? ' is-busy' : '') }, m.kind === 'video' ? '▶' : '♪', h('small', {}, m.name)),
+        h('span', { class: 'lib-meta' }, m.processing ? 'Converting to MP4…' : m.error ? 'Couldn’t convert' : [m.w ? `${m.w}×${m.h} · ` : '', sizeLabel(m.size)])),
       h('button', { type: 'button', class: 'lib-del', title: 'Delete file', 'aria-label': 'Delete ' + m.name, onclick: async () => {
         if (!(await confirmDialog('Delete this file?', `${m.name} will be removed from ${S.site.mediaStorage === 's3' ? 'the bucket' : 'the server'}. Stories that use it will show a gap.`))) return;
         try { await api.post('media_delete', { name: m.name }); items = items.filter((x) => x !== m); draw(); } catch (err) { toast(err.message, 'error'); }
@@ -1207,7 +1369,7 @@ async function mediaLibrary(kind = 'image') {
   api.get('media').then((r) => { items = r.media; draw(); }).catch((err) => grid.replaceChildren(h('p', { class: 'bad' }, err.message)));
   return dialog({
     title: 'Media library', wide: true,
-    body: (done) => { choose = done; return h('div', { class: 'lib' }, drop, status, tabs, grid, h('p', { class: 'muted small lib-where' }, S.site.mediaStorage === 's3' ? 'Files are stored in your Backblaze B2 bucket.' : 'Files are stored on this server, in the media folder.')); },
+    body: (done) => { choose = done; return h('div', { class: 'lib' }, drop, status, tabs, grid, h('p', { class: 'muted small lib-where' }, (S.site.mediaStorage === 's3' ? 'Files are stored in your Backblaze B2 bucket.' : 'Files are stored on this server, in the media folder.') + ` Photos are scaled to ${S.site.imageMaxPx || 2400} px and saved smaller; videos are converted to MP4 (up to ${S.site.maxVideoMb || 600} MB each).`)); },
   });
 }
 

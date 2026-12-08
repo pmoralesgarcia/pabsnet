@@ -59,6 +59,12 @@ STUDIO_S3_SECRET=<applicationKey>
 
 The other S3 settings default to the bucket behind static.lifeofpablo.com: endpoint `https://s3.us-east-005.backblazeb2.com`, region `us-east-005`, bucket `lifeofpablo`, folder `interactives/`, public address `https://static.lifeofpablo.com`. Studio keeps a list of what it uploaded in `data/media.json`, so the media library never has to list the bucket. Without these settings, uploads go to `www/media/` instead.
 
+### Lighter photos and videos
+
+- **Photos** are scaled down in the browser before they upload, then again on the server: at most 2400 px on the longest side, saved as JPEG at quality 82 (PNGs with transparency stay PNG). Studio also saves 800 and 1600 px copies (the `-w2400` in the name says so), and pages let each browser pick the size it needs. The server also turns phone photos upright and removes their metadata, including GPS location. GIFs are left alone, since they may be animated.
+- **Videos** (MOV, MP4 or WebM, up to 600 MB) are converted in the background to MP4 with H.264 video and AAC sound, which every browser plays, at most 1080p, with a poster frame. The editor says when each one is ready, fills in the poster, and won't publish a story while one of its videos is still converting. This needs `ffmpeg`, which the Dockerfile installs; without it, videos upload as they are (up to 40 MB).
+- Change the limits with `image_max_px`, `image_quality`, `video_max_px` and `max_video_mb` (or `STUDIO_IMAGE_MAX_PX` and so on). Files already in the library aren't changed.
+
 ### Files and permissions
 
 PHP (www-data) needs write access to:
@@ -105,6 +111,23 @@ Studio saves a copy of the data with the story and fetches it again every time y
 
 The server only calls public addresses: it refuses private and local networks, and stops after 10 seconds or 2 MB.
 
+### Feed, sitemap and webmentions
+
+- `/feed.xml` (RSS) and `/sitemap.xml` list every story on the homepage, built from the published pages. Stories and the homepage link to the feed, and `robots.txt` points to the sitemap.
+- Each story shows its webmentions at the end, read from the webmention endpoint in Settings (selfauth's public `?target=` API), with a form readers can use to send one.
+
+### While you're signed in
+
+Published stories show an **Edit in Studio** button in the corner, which opens that story in the editor. Studio sets a small `studio_hint` cookie when you sign in, so visitors' browsers never even ask; `whoami.php` checks the real session.
+
+### Before publishing
+
+If photos have no description (alt text), Publish lists them so you can describe each one, or publish anyway. Cover photos are treated as decoration and skipped.
+
+### Keeping live data fresh
+
+`bin/refresh-live.php` refetches every Live data block in published stories and rebuilds their pages, skipping stories with unpublished changes. The "Refresh interactives live data" GitHub workflow runs it nightly; run it by hand with `docker exec -u www-data interactives php /var/www/html/studio/bin/refresh-live.php`. It builds pages with Node.js (`bin/render.mjs`), which the Dockerfile installs.
+
 ### Custom code
 
 - The **Custom HTML** block puts any HTML, iframe or script in the middle of a story.
@@ -123,6 +146,7 @@ The server only calls public addresses: it refuses private and local networks, a
 | `assets/story/story.css`, `story.js` | Shared by every published story: styles, scroll animations, scrollytelling, counters, sliders, quizzes, maps, live data |
 | `studio/data/` | Posts as JSON, a snapshot every few minutes (`revisions/`), and the Settings page values |
 | `studio/inc/` | OIDC sign-in, JWT checks (both from pabs-fed), the S3 uploader, and the API fetcher for Live data |
+| `studio/bin/transcode.php` | Converts one uploaded video to MP4 in the background (started by the upload) |
 | `media/` | Uploaded photos, video and audio, when not using B2 |
 
 Published pages link to `assets/story/`, so style fixes there reach every story without republishing. If you change the page template in `render.js`, open each story, click Published, then Publish again.

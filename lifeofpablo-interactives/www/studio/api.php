@@ -247,25 +247,52 @@ try {
 
         'GET media' => reply(['media' => list_media()]),
 
+        'GET video_jobs' => reply(['jobs' => array_map(fn($j) => array_intersect_key($j, array_flip(['id', 'name', 'url', 'posterUrl', 'status', 'error', 'size', 'srcSize'])), video_jobs())]),
+
         'POST upload' => (function () {
             $f = $_FILES['file'] ?? null;
             if (!$f || !is_array($f) || ($f['error'] ?? 1) !== UPLOAD_ERR_OK) {
                 $code = $f['error'] ?? 0;
                 fail(in_array($code, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 'That file is too big for the server.' : 'The upload did not arrive.');
             }
-            $max = studio_config()['max_upload_mb'] * 1024 * 1024;
-            if ($f['size'] > $max) {
-                fail('That file is bigger than ' . studio_config()['max_upload_mb'] . ' MB.');
-            }
+            $c = studio_config();
             $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
             $ext = MEDIA_TYPES[$mime] ?? null;
             if (!$ext) {
-                fail("Studio can't use $mime files. Try JPG, PNG, WebP, GIF, MP4, WebM or MP3.");
+                fail("Studio can't use $mime files. Try JPG, PNG, WebP, GIF, MP4, MOV, WebM or MP3.");
+            }
+            $isVideo = str_starts_with($mime, 'video/');
+            $limit = $isVideo && ffmpeg_available() ? (int) $c['max_video_mb'] : (int) $c['max_upload_mb'];
+            if ($f['size'] > $limit * 1024 * 1024) {
+                fail("That file is bigger than $limit MB.");
             }
             $base = strtolower((string) preg_replace('/[^a-z0-9]+/i', '-', pathinfo((string) $f['name'], PATHINFO_FILENAME)));
             $base = trim(substr($base, 0, 40), '-') ?: 'file';
-            $name = $base . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
-            reply(['media' => store_upload($f['tmp_name'], $name, $mime)]);
+            $base .= '-' . bin2hex(random_bytes(4));
+            if ($isVideo && ffmpeg_available()) {
+                // Converted to MP4 in the background; the editor checks back until it's ready.
+                reply(['media' => start_video_job($f['tmp_name'], $base, (int) $f['size'])]);
+            }
+            $tmp = $f['tmp_name'];
+            if ($better = optimize_image($tmp, $mime)) {
+                [$tmp, $mime, $ext] = [$better['path'], $better['mime'], $better['ext']];
+                if ($better['variants']) {
+                    $base .= '-w' . $better['w']; // Tells pages which smaller copies exist.
+                }
+            }
+            try {
+                foreach ($better['variants'] ?? [] as $vw => $file) {
+                    store_variant($file, "$base-$vw.$ext", $mime);
+                }
+                $media = store_upload($tmp, "$base.$ext", $mime);
+            } finally {
+                foreach (array_merge([$better['path'] ?? null], array_values($better['variants'] ?? [])) as $leftover) {
+                    if ($leftover) {
+                        @unlink($leftover);
+                    }
+                }
+            }
+            reply(['media' => $media + ['original' => (int) $f['size']]]);
         })(),
 
         'POST media_delete' => (function () {

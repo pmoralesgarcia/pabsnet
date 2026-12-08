@@ -31,6 +31,15 @@ function studio_config(bool $reload = false): array
         'webmention' => 'https://indieauth.lifeofpablo.com/webmention.php',
         'lang' => 'en',
         'max_upload_mb' => 40,
+        // Videos are converted to MP4 (H.264 + AAC) after upload, so they can be bigger.
+        'max_video_mb' => 600,
+        // Photos are scaled down to this many pixels on their longest side and saved at this JPEG quality.
+        'image_max_px' => 2400,
+        'image_quality' => 82,
+        // Converted videos are at most this many pixels on their longest side (1920 = 1080p).
+        'video_max_px' => 1920,
+        'ffmpeg' => 'ffmpeg',
+        'php_cli' => 'php',
         'data_dir' => __DIR__ . '/data',
 
         // Sign-in with OIDC (Kanidm or any OpenID Connect provider). Off until issuer, client id and an allow-list are set.
@@ -204,6 +213,8 @@ function public_config(): array
         'webmention' => $c['webmention'],
         'lang' => $c['lang'],
         'maxUploadMb' => (int) $c['max_upload_mb'],
+        'maxVideoMb' => (int) $c['max_video_mb'],
+        'imageMaxPx' => (int) $c['image_max_px'],
         'mediaStorage' => media_driver(),
         'who' => (string) ($_SESSION['who'] ?? ''),
     ];
@@ -260,6 +271,21 @@ function start_session(): void
 function is_authed(): bool
 {
     return !empty($_SESSION['authed']);
+}
+
+/**
+ * A harmless cookie that only says "this browser signed in to Studio", so published pages know
+ * it's worth asking whether to show an Edit button. It grants nothing; the session cookie does that.
+ */
+function studio_hint(bool $on): void
+{
+    if ($on === isset($_COOKIE['studio_hint'])) {
+        return;
+    }
+    setcookie('studio_hint', $on ? '1' : '', [
+        'expires' => $on ? time() + 60 * 60 * 24 * 14 : time() - 3600,
+        'path' => '/', 'samesite' => 'Lax', 'secure' => is_https(), 'httponly' => false,
+    ]);
 }
 
 function csrf_token(): string
@@ -563,7 +589,7 @@ function store_upload(string $tmp, string $name, string $mime): array
         return $info;
     }
     $dest = media_dir() . '/' . $name;
-    if (!move_uploaded_file($tmp, $dest)) {
+    if (!(is_uploaded_file($tmp) ? move_uploaded_file($tmp, $dest) : rename($tmp, $dest))) {
         throw new RuntimeException("Can't save the file. Check that PHP can write to www/media.");
     }
     chmod($dest, 0644);
@@ -572,16 +598,234 @@ function store_upload(string $tmp, string $name, string $mime): array
 
 function list_media(): array
 {
+    // Videos still converting (or that failed) are listed first.
+    $pending = array_map(fn($j) => ['name' => $j['name'], 'url' => $j['url'], 'kind' => 'video', 'size' => $j['srcSize'] ?? 0, 'mtime' => $j['created'], 'processing' => $j['status'] === 'processing', 'error' => $j['error'] ?? null, 'job' => $j['id']],
+        array_values(array_filter(video_jobs(), fn($j) => $j['status'] !== 'ready')));
     if (media_driver() === 's3') {
-        return with_media_index(fn(array $items) => $items);
+        return array_merge($pending, with_media_index(fn(array $items) => $items));
     }
     $items = [];
-    foreach (array_filter(glob(media_dir() . '/*') ?: [], 'is_file') as $file) {
+    foreach (array_filter(glob(media_dir() . '/*') ?: [], fn($f) => is_file($f) && !preg_match('/-w\d{3,5}-\d{3,4}\.(jpg|png|webp)$/', $f)) as $file) {
         $items[] = ['mtime' => filemtime($file)] + media_info($file, 'media/' . basename($file));
     }
     usort($items, fn($a, $b) => $b['mtime'] <=> $a['mtime']);
-    return $items;
+    return array_merge($pending, $items);
 }
+
+/** The public address a media file will have, whichever storage is in use. */
+function media_url_for(string $name): string
+{
+    return media_driver() === 's3' ? rtrim(studio_config()['media_url'], '/') . '/' . s3_key($name) : 'media/' . $name;
+}
+
+/* ---------- Making uploads lighter ---------- */
+
+/**
+ * Scales a photo down to image_max_px, turns it upright, and saves it again without its metadata
+ * (which also drops GPS location). Returns [path, mime, ext] of the new file, or null to keep the original.
+ * GIFs (which may be animated) and AVIF are left alone.
+ */
+function optimize_image(string $path, string $mime): ?array
+{
+    if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true) || !function_exists('imagecreatefromstring')) {
+        return null;
+    }
+    $c = studio_config();
+    $dim = @getimagesize($path);
+    if (!$dim || $dim[0] * $dim[1] > 60_000_000) {
+        return null; // Too big to open safely; keep the original.
+    }
+    @ini_set('memory_limit', '768M');
+    $img = @imagecreatefromstring((string) file_get_contents($path));
+    if (!$img) {
+        return null;
+    }
+    // Phones save photos sideways and mark which way is up. Turn the pixels instead.
+    if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
+        $o = (int) (@exif_read_data($path)['Orientation'] ?? 1);
+        $img = match ($o) {
+            3 => imagerotate($img, 180, 0),
+            6 => imagerotate($img, -90, 0),
+            8 => imagerotate($img, 90, 0),
+            default => $img,
+        };
+    }
+    [$w, $h] = [imagesx($img), imagesy($img)];
+    $max = max(400, (int) $c['image_max_px']);
+    if (max($w, $h) > $max) {
+        $scale = $max / max($w, $h);
+        [$nw, $nh] = [max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))];
+        $small = imagecreatetruecolor($nw, $nh);
+        imagealphablending($small, false);
+        imagesavealpha($small, true);
+        imagefill($small, 0, 0, imagecolorallocatealpha($small, 0, 0, 0, 127));
+        imagecopyresampled($small, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+        $img = $small;
+    }
+    $alpha = $mime !== 'image/jpeg' && image_has_alpha($img);
+    $q = max(40, min(95, (int) $c['image_quality']));
+    // Photos saved as PNG are much smaller as JPEG; PNGs with see-through parts stay PNG.
+    $result = $mime === 'image/webp' ? ['mime' => 'image/webp', 'ext' => 'webp'] : ($alpha ? ['mime' => 'image/png', 'ext' => 'png'] : ['mime' => 'image/jpeg', 'ext' => 'jpg']);
+    $save = function (GdImage $im) use ($result, $q): ?string {
+        $out = tempnam(sys_get_temp_dir(), 'studio');
+        if ($result['ext'] === 'jpg') {
+            imageinterlace($im, true);
+            $ok = imagejpeg($im, $out, $q);
+        } else {
+            imagesavealpha($im, true);
+            $ok = $result['ext'] === 'webp' ? imagewebp($im, $out, $q) : imagepng($im, $out, 9);
+        }
+        if (!$ok || !filesize($out)) {
+            @unlink($out);
+            return null;
+        }
+        return $out;
+    };
+    $out = $save($img);
+    if ($out === null) {
+        return null;
+    }
+    // Smaller copies for phones and narrow layouts (see image_widths()).
+    $result['w'] = imagesx($img);
+    $result['variants'] = [];
+    foreach (image_widths($result['w']) as $vw) {
+        $vh = max(1, (int) round(imagesy($img) * $vw / $result['w']));
+        $small = imagecreatetruecolor($vw, $vh);
+        imagealphablending($small, false);
+        imagesavealpha($small, true);
+        imagecopyresampled($small, $img, 0, 0, 0, 0, $vw, $vh, imagesx($img), imagesy($img));
+        if ($file = $save($small)) {
+            $result['variants'][$vw] = $file;
+        }
+    }
+    // Keep the new file when it's smaller, or when it fixed the size or orientation, or dropped a JPEG's metadata.
+    $changed = imagesx($img) !== $dim[0] || imagesy($img) !== $dim[1] || $mime === 'image/jpeg';
+    if (filesize($out) >= filesize($path) && !$changed && !$result['variants']) {
+        @unlink($out);
+        return null;
+    }
+    return ['path' => $out] + $result;
+}
+
+/**
+ * The smaller widths saved next to a photo that is $w pixels wide. Keep in step with
+ * imageWidths() in app/blocks.js, which builds srcset from the "-w<width>" in the file name.
+ */
+function image_widths(int $w): array
+{
+    return array_values(array_filter([800, 1600], fn($v) => $w >= $v * 1.25));
+}
+
+/** Stores a smaller copy of a photo without listing it in the media library. */
+function store_variant(string $tmp, string $name, string $mime): void
+{
+    if (media_driver() === 's3') {
+        s3_client()->putFile(s3_key($name), $tmp, $mime);
+        @unlink($tmp);
+        return;
+    }
+    $dest = media_dir() . '/' . $name;
+    if (!rename($tmp, $dest)) {
+        throw new RuntimeException("Can't save the file. Check that PHP can write to www/media.");
+    }
+    chmod($dest, 0644);
+}
+
+/** Names of the smaller copies saved for a photo, from the "-w<width>" in its name. */
+function variant_names(string $name): array
+{
+    if (!preg_match('/^(.+-w(\d{3,5}))\.(jpg|png|webp)$/', $name, $m)) {
+        return [];
+    }
+    return array_map(fn($vw) => "{$m[1]}-$vw.{$m[3]}", image_widths((int) $m[2]));
+}
+
+function image_has_alpha(GdImage $img): bool
+{
+    if (!imageistruecolor($img)) {
+        return imagecolortransparent($img) >= 0;
+    }
+    [$w, $h] = [imagesx($img), imagesy($img)];
+    $step = max(1, (int) floor(min($w, $h) / 60));
+    for ($y = 0; $y < $h; $y += $step) {
+        for ($x = 0; $x < $w; $x += $step) {
+            if (((imagecolorat($img, $x, $y) >> 24) & 0x7F) > 0) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+/* ---------- Video conversion ---------- */
+// Uploaded videos are converted to MP4 (H.264 video, AAC sound), which every browser plays, by
+// bin/transcode.php running in the background. A job file in data/videos tracks each one.
+
+function ffmpeg_available(): bool
+{
+    static $ok = null;
+    if ($ok === null) {
+        $out = [];
+        $code = 1;
+        if (function_exists('exec')) {
+            @exec(escapeshellarg(studio_config()['ffmpeg']) . ' -hide_banner -version 2>&1', $out, $code);
+        }
+        $ok = $code === 0;
+    }
+    return $ok;
+}
+
+function video_jobs(): array
+{
+    $jobs = [];
+    foreach (glob(data_dir('videos') . '/*.json') ?: [] as $file) {
+        $job = read_json($file);
+        if (!$job) {
+            continue;
+        }
+        // Forget finished jobs after a day, and give up on any that stalled for six hours.
+        if ($job['status'] !== 'processing' && time() - (int) ($job['updated'] ?? $job['created']) > 86400) {
+            @unlink($file);
+            continue;
+        }
+        if ($job['status'] === 'processing' && time() - (int) $job['created'] > 21600) {
+            $job = ['status' => 'failed', 'error' => 'The conversion stopped. Try uploading the video again.', 'updated' => time()] + $job;
+            write_json($file, $job);
+        }
+        $jobs[] = $job;
+    }
+    usort($jobs, fn($a, $b) => $b['created'] <=> $a['created']);
+    return $jobs;
+}
+
+/** Saves the uploaded video and starts converting it. Returns media info for the MP4 it will become. */
+function start_video_job(string $tmp, string $base, int $size): array
+{
+    $id = bin2hex(random_bytes(8));
+    $dir = data_dir('videos');
+    $src = "$dir/$id.src";
+    if (!(is_uploaded_file($tmp) ? move_uploaded_file($tmp, $src) : rename($tmp, $src))) {
+        throw new RuntimeException("Can't save the video. Check that PHP can write to studio/data.");
+    }
+    $name = "$base.mp4";
+    $job = [
+        'id' => $id, 'name' => $name, 'url' => media_url_for($name),
+        'poster' => "$base-poster.jpg", 'posterUrl' => media_url_for("$base-poster.jpg"),
+        'status' => 'processing', 'srcSize' => $size, 'created' => time(), 'updated' => time(),
+    ];
+    write_json("$dir/$id.json", $job);
+    $c = studio_config();
+    $cmd = sprintf(
+        '%s %s %s > %s 2>&1 &',
+        escapeshellarg($c['php_cli']),
+        escapeshellarg(__DIR__ . '/bin/transcode.php'),
+        escapeshellarg($id),
+        escapeshellarg("$dir/$id.log")
+    );
+    exec('nice -n 10 ' . $cmd);
+    return ['name' => $name, 'url' => $job['url'], 'kind' => 'video', 'size' => $size, 'mtime' => time(), 'processing' => true, 'job' => $id, 'posterUrl' => $job['posterUrl']];
+}
+
 
 function delete_media(string $name): void
 {
@@ -593,6 +837,9 @@ function delete_media(string $name): void
             foreach ($items as $i => $item) {
                 if ($item['name'] === $name) {
                     s3_client()->delete($item['key'] ?? s3_key($name));
+                    foreach (variant_names($name) as $v) {
+                        s3_client()->delete(s3_key($v));
+                    }
                     unset($items[$i]);
                     return $items;
                 }
@@ -605,4 +852,7 @@ function delete_media(string $name): void
         throw new RuntimeException('That file does not exist.');
     }
     unlink(media_dir() . "/$name");
+    foreach (variant_names($name) as $v) {
+        @unlink(media_dir() . "/$v");
+    }
 }

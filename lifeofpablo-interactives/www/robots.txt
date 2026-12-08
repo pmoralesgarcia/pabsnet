@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /studio/
+
+Sitemap: https://interactives.lifeofpablo.com/sitemap.xml

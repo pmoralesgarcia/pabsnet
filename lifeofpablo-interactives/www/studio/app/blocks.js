@@ -41,9 +41,20 @@ export function md(text) {
 }
 
 const num = (v, d = 0) => (Number.isFinite(+v) && v !== '' ? +v : d);
-const img = (src, alt, ctx, cls = '', extra = '') => {
+/** The smaller copies Studio saved for a photo whose name ends "-w<width>". Matches image_widths() in lib.php. */
+export const imageWidths = (w) => [800, 1600].filter((v) => w >= v * 1.25);
+/** srcset and sizes for a photo uploaded with smaller copies, so phones download a smaller file. */
+function srcset(url, sizes) {
+  const m = /^(.*-w(\d{3,5}))\.(jpg|png|webp)$/.exec(url || '');
+  if (!m) return '';
+  const w = +m[2];
+  const set = imageWidths(w).map((v) => `${m[1]}-${v}.${m[3]} ${v}w`).concat(`${url} ${w}w`).join(', ');
+  return ` srcset="${esc(set)}" sizes="${esc(sizes)}"`;
+}
+const WIDE = '(max-width: 760px) 100vw, 1200px';
+const img = (src, alt, ctx, cls = '', extra = '', sizes = WIDE) => {
   const url = mediaUrl(src, ctx.base);
-  if (url) return `<img src="${esc(url)}" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ''} loading="lazy" decoding="async"${extra}>`;
+  if (url) return `<img src="${esc(url)}"${srcset(url, sizes)} alt="${esc(alt)}"${cls ? ` class="${cls}"` : ''} loading="lazy" decoding="async"${extra}>`;
   // Empty slots only show while editing; published pages leave them out.
   return ctx.mode === 'publish' ? '' : `<div class="s-placeholder${cls ? ' ' + cls : ''}">Add an image</div>`;
 };
@@ -80,6 +91,7 @@ export function liveHtml(p, data) {
     const d = Math.max(0, Math.min(4, num(p.decimals, 0)));
     return `<div class="s-stats"><div class="s-stat"><p class="s-stat__num">${esc(p.prefix)}<span data-count="${n}" data-decimals="${d}">${n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}</span>${esc(p.suffix)}</p>${p.label ? `<p class="s-stat__label">${esc(p.label)}</p>` : ''}</div></div>`;
   }
+  if (p.show === 'catalog') return catalogHtml(p, Array.isArray(value) ? value : value == null ? [] : [value]);
   const rows = (Array.isArray(value) ? value : value == null ? [] : [value]).slice(0, limit);
   if (!rows.length) return '<p class="s-live__empty">Nothing to show.</p>';
   if (p.show === 'table') {
@@ -91,6 +103,37 @@ export function liveHtml(p, data) {
   }
   const tpl = p.template || '{{.}}';
   return `<ul class="s-live__list">${rows.map((r) => `<li>${inline(esc(fill(tpl, r)))}</li>`).join('')}</ul>`;
+}
+
+/** A searchable, sortable grid of covers. Each item opens a detail card at #slug, which works without JavaScript. */
+function catalogHtml(p, items) {
+  const get = (it, k) => asText(k ? pickPath(it, k) : '').replace(/\s+/g, ' ').trim();
+  const details = String(p.catFields || '').split('\n').map((l) => l.split(':')).filter((x) => x[0].trim()).map(([k, ...rest]) => [k.trim(), (rest.join(':').trim() || k.trim())]);
+  const used = new Set();
+  const slug = (s) => {
+    const base = (String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)) || 'item';
+    let out = base, n = 2;
+    while (used.has(out)) out = `${base}-${n++}`;
+    used.add(out);
+    return out;
+  };
+  const noun = p.catNoun || 'items';
+  const cards = [], panels = [];
+  items.filter((it) => it && typeof it === 'object')
+    .sort((a, b) => (get(a, p.catTitle) || '').localeCompare(get(b, p.catTitle) || '', 'en', { numeric: true, sensitivity: 'base' }))
+    .forEach((it) => {
+    const title = get(it, p.catTitle) || 'Untitled', by = get(it, p.catBy), img = get(it, p.catImage);
+    const year = /^0*$/.test(get(it, p.catYear)) ? '' : get(it, p.catYear);
+    const id = 'item-' + slug(`${by} ${title}`);
+    const search = [title, by, year, ...details.map(([k]) => get(it, k))].join(' ').toLowerCase();
+    const cover = /^https?:\/\//i.test(img) ? `<img class="s-cat__cover" src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<span class="s-cat__cover s-cat__cover--none" aria-hidden="true">${esc(title.charAt(0))}</span>`;
+    cards.push(`<li class="s-cat__item" data-title="${esc(title.toLowerCase())}" data-by="${esc(by.toLowerCase())}" data-year="${esc(year)}" data-search="${esc(search)}"><a href="#${id}">${cover}<strong class="s-cat__title">${esc(title)}</strong><span class="s-cat__by">${esc(by)}</span>${year ? `<span class="s-cat__year">${esc(year)}</span>` : ''}</a></li>`);
+    const meta = [year ? ['Year', year] : null, ...details.map(([k, label]) => [label, get(it, k)])].filter((m) => m && m[1]);
+    const notes = asText(p.catNotes ? pickPath(it, p.catNotes) : '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim(), link = get(it, p.catLink);
+    panels.push(`<article class="s-cat__detail" id="${id}" role="dialog" aria-label="${esc(title)}"><div class="s-cat__card"><a class="s-cat__close" href="#" aria-label="Close">×</a><div class="s-cat__art">${/^https?:\/\//i.test(img) ? `<img class="s-cat__cover" src="${esc(img)}" alt="Cover of ${esc(title)}" loading="lazy" decoding="async">` : cover}</div><div class="s-cat__info"><h3>${esc(title)}</h3>${by ? `<p class="s-cat__dby">by ${esc(by)}</p>` : ''}${meta.length ? `<dl class="s-cat__meta">${meta.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}${notes ? `<p class="s-cat__notes">${esc(notes)}</p>` : ''}${/^https?:\/\//i.test(link) ? `<p><a class="s-cat__link" href="${esc(link)}" target="_blank" rel="noopener">${esc(p.catLinkLabel || 'More info')} ↗</a></p>` : ''}</div></div></article>`);
+  });
+  if (!cards.length) return '<p class="s-live__empty">Nothing to show.</p>';
+  return `<div class="s-cat" data-catalog><div class="s-cat__controls"><label class="s-cat__search"><span class="s-visually-hidden">Search</span><input type="search" placeholder="Search titles, artists, genres…" data-cat-search></label><label class="s-cat__sort"><span class="s-visually-hidden">Sort</span><select data-cat-sort><option value="title">Title (A–Z)</option><option value="by">${esc(p.catBy ? p.catBy.charAt(0).toUpperCase() + p.catBy.slice(1).replace(/_/g, ' ') : 'Name')} (A–Z)</option><option value="new">Year (newest)</option><option value="old">Year (oldest)</option></select></label><p class="s-cat__count" aria-live="polite"><b data-cat-count>${cards.length}</b> ${esc(noun)}</p></div><ul class="s-cat__grid">${cards.join('')}</ul><p class="s-cat__none" hidden>No ${esc(noun)} match that.</p>${panels.join('')}</div>`;
 }
 
 /* ---------- Field helpers for the inspector ---------- */
@@ -161,7 +204,7 @@ export const BLOCKS = {
       const video = mediaUrl(p.video, ctx.base), image = mediaUrl(p.image, ctx.base);
       const media = video
         ? `<video class="s-hero__media" src="${esc(video)}"${image ? ` poster="${esc(image)}"` : ''} autoplay muted loop playsinline></video>`
-        : image ? `<img class="s-hero__media" src="${esc(image)}" alt="" fetchpriority="high">` : '';
+        : image ? `<img class="s-hero__media" src="${esc(image)}"${srcset(image, '100vw')} alt="" fetchpriority="high">` : '';
       return `<div class="s-hero s-hero--${esc(p.height)} s-hero--${esc(p.align)}">${media}<div class="s-hero__shade" style="opacity:${num(p.overlay, 0.35)}"></div>
 <div class="s-hero__text">${p.kicker ? `<p class="s-kicker">${esc(p.kicker)}</p>` : ''}<h1 class="p-name">${esc(p.title)}</h1>${p.subtitle ? `<p class="s-hero__dek p-summary">${inline(esc(p.subtitle))}</p>` : ''}${p.byline ? `<p class="s-byline">${esc(p.byline)}</p>` : ''}</div>
 ${p.height === 'full' ? '<span class="s-hero__cue" aria-hidden="true"></span>' : ''}</div>`;
@@ -200,14 +243,14 @@ ${p.height === 'full' ? '<span class="s-hero__cue" aria-hidden="true"></span>' :
     label: 'Gallery', group: 'Media', desc: 'A grid of photos',
     defaults: () => ({ items: [{ src: '', alt: '', caption: '' }, { src: '', alt: '', caption: '' }, { src: '', alt: '', caption: '' }], columns: '3', crop: true, caption: '', width: 'wide' }),
     fields: [F.list('items', 'Photos', [F.media('src', 'Photo'), F.text('alt', 'Alt text'), F.text('caption', 'Caption')], { itemLabel: 'Photo' }), F.select('columns', 'Columns', [['2', '2'], ['3', '3'], ['4', '4']]), F.toggle('crop', 'Crop to squares'), F.text('caption', 'Caption for the set'), F.select('width', 'Width', WIDTHS)],
-    render: (p, ctx) => `<figure class="${widthCls(p.width)} s-gallery${p.crop ? ' s-gallery--crop' : ''}" style="--cols:${num(p.columns, 3)}"><div class="s-gallery__grid">${(p.items || []).map((it) => `<figure>${img(it.src, it.alt, ctx)}${it.caption ? `<figcaption>${esc(it.caption)}</figcaption>` : ''}</figure>`).join('')}</div>${caption(p)}</figure>`,
+    render: (p, ctx) => `<figure class="${widthCls(p.width)} s-gallery${p.crop ? ' s-gallery--crop' : ''}" style="--cols:${num(p.columns, 3)}"><div class="s-gallery__grid">${(p.items || []).map((it) => `<figure>${img(it.src, it.alt, ctx, '', '', `(max-width: 760px) ${num(p.columns, 3) > 2 ? 50 : 100}vw, ${Math.round(1200 / num(p.columns, 3))}px`)}${it.caption ? `<figcaption>${esc(it.caption)}</figcaption>` : ''}</figure>`).join('')}</div>${caption(p)}</figure>`,
   },
 
   mediatext: {
     label: 'Photo + text', group: 'Media', desc: 'Side by side, stacks on phones',
     defaults: () => ({ src: '', alt: '', caption: '', body: 'Tell the story behind this photo.', side: 'left' }),
     fields: [F.media('src', 'Photo'), F.text('alt', 'Alt text'), F.text('caption', 'Caption'), F.md('body', 'Text', { rows: 7 }), F.select('side', 'Photo side', [['left', 'Left'], ['right', 'Right']])],
-    render: (p, ctx) => `<div class="s-wide s-mediatext s-mediatext--${esc(p.side)}"><figure class="s-figure">${img(p.src, p.alt, ctx)}${caption(p)}</figure><div class="s-prose">${md(p.body)}</div></div>`,
+    render: (p, ctx) => `<div class="s-wide s-mediatext s-mediatext--${esc(p.side)}"><figure class="s-figure">${img(p.src, p.alt, ctx, '', '', '(max-width: 760px) 100vw, 600px')}${caption(p)}</figure><div class="s-prose">${md(p.body)}</div></div>`,
   },
 
   scrolly: {
@@ -219,7 +262,7 @@ ${p.height === 'full' ? '<span class="s-hero__cue" aria-hidden="true"></span>' :
       let fig = -1;
       const figs = [], steps = [];
       (p.steps || []).forEach((s, n) => {
-        if (mediaUrl(s.image, ctx.base) || fig === -1) { fig++; figs.push(`<figure data-fig="${fig}"${fig === 0 ? ' class="is-active"' : ''}>${img(s.image, s.alt, ctx)}</figure>`); }
+        if (mediaUrl(s.image, ctx.base) || fig === -1) { fig++; figs.push(`<figure data-fig="${fig}"${fig === 0 ? ' class="is-active"' : ''}>${img(s.image, s.alt, ctx, '', '', '100vw')}</figure>`); }
         steps.push(`<div class="s-step${n === 0 ? ' is-active' : ''}" data-fig="${fig}"><div class="s-step__card s-prose">${md(s.body)}</div></div>`);
       });
       return `<div class="s-scrolly s-scrolly--${esc(p.layout)} s-fit-${esc(p.fit)}"><div class="s-scrolly__media">${figs.join('')}</div><div class="s-scrolly__steps">${steps.join('')}</div></div>`;
@@ -293,28 +336,35 @@ ${p.height === 'full' ? '<span class="s-hero__cue" aria-hidden="true"></span>' :
 
   live: {
     label: 'Live data', group: 'Interactive', desc: 'Pull numbers or lists from an API',
-    defaults: () => ({ url: '', path: '', show: 'list', template: '**{{name}}**', columns: '', limit: 10, label: '', prefix: '', suffix: '', decimals: 0, title: '', note: '', refresh: 'publish', data: null, fetchedAt: '' }),
+    defaults: () => ({ url: '', path: '', show: 'list', template: '**{{name}}**', columns: '', limit: 10, label: '', prefix: '', suffix: '', decimals: 0,
+      catTitle: 'title', catBy: 'artist', catYear: 'year', catImage: 'image', catLink: '', catLinkLabel: 'More info', catNotes: 'notes', catFields: '', catNoun: 'items',
+      title: '', note: '', refresh: 'publish', data: null, fetchedAt: '' }),
     fields: [
       F.text('url', 'API address', { placeholder: 'https://api.example.com/items.json', help: 'Any https:// address that returns JSON. Studio saves a copy of the data with the story.' }),
       F.fetch('data', 'Data'),
       F.text('path', 'Where the data is', { placeholder: 'results or data.items.0.price', help: 'Leave empty if the whole answer is the list or the number.' }),
-      F.select('show', 'Show it as', [['list', 'List'], ['table', 'Table'], ['number', 'Big number']]),
+      F.select('show', 'Show it as', [['list', 'List'], ['table', 'Table'], ['number', 'Big number'], ['catalog', 'Catalog (covers, search, details)']]),
       F.area('template', 'Each item (list)', { rows: 3, code: true, help: 'Use {{field}} for values, like **{{name}}**: {{score}} or [{{title}}]({{url}}).' }),
       F.text('columns', 'Columns (table)', { placeholder: 'name, city, score', help: 'Leave empty to use the first six fields.' }),
       F.num('limit', 'How many items', { min: 1, max: 200 }),
       F.text('label', 'Label (big number)', { placeholder: 'people signed up' }),
       F.text('prefix', 'Before the number', { placeholder: '$' }), F.text('suffix', 'After the number', { placeholder: '%' }),
       F.num('decimals', 'Decimals', { min: 0, max: 4 }),
+      F.text('catTitle', 'Catalog: title field', { placeholder: 'title' }), F.text('catBy', 'Catalog: by field', { placeholder: 'artist' }),
+      F.text('catYear', 'Catalog: year field', { placeholder: 'year' }), F.text('catImage', 'Catalog: picture field', { placeholder: 'thumbnail_url' }),
+      F.area('catFields', 'Catalog: details', { rows: 4, code: true, placeholder: 'label: Label\ngenre: Genre', help: 'One per line, as field: Label. Shown when someone opens an item.' }),
+      F.text('catNotes', 'Catalog: notes field', { placeholder: 'notes' }), F.text('catLink', 'Catalog: link field', { placeholder: 'info_url' }), F.text('catLinkLabel', 'Catalog: link text', { placeholder: 'View on Discogs' }),
+      F.text('catNoun', 'Catalog: what to call them', { placeholder: 'vinyls' }),
       F.text('title', 'Title above it'), F.text('note', 'Source note', { placeholder: 'Data: City of Sacramento' }),
       F.select('refresh', 'Update the data', [['publish', 'When I publish'], ['visit', 'Every time someone opens the page']], { help: 'Every visit needs an API that allows browser requests (CORS). Visitors can see the address, so keep keys out of it.' }),
     ],
     render: (p, ctx) => {
-      const live = p.refresh === 'visit' && ctx.mode !== 'edit' && /^https:\/\//i.test(p.url || '');
+      const live = p.refresh === 'visit' && p.show !== 'catalog' && ctx.mode !== 'edit' && /^https:\/\//i.test(p.url || '');
       const cfg = live ? ` data-live="${esc(JSON.stringify({ url: p.url, path: p.path, show: p.show, template: p.template, columns: p.columns, limit: p.limit, prefix: p.prefix, suffix: p.suffix, decimals: p.decimals, label: p.label }))}"` : '';
       const hasData = p.data !== null && p.data !== undefined;
       if (!hasData && !live && ctx.mode === 'publish') return '';
       const body = hasData ? liveHtml(p, p.data) : ctx.mode === 'edit' ? '<p class="s-placeholder">Paste an API address, then click Load data.</p>' : '';
-      return `<div class="${p.show === 'table' ? 's-wide' : 's-col'} s-live"${cfg}>${p.title ? `<h3 class="s-live__title">${esc(p.title)}</h3>` : ''}<div class="s-live__body">${body}</div>${p.note ? `<p class="s-live__note">${inline(esc(p.note))}</p>` : ''}</div>`;
+      return `<div class="${p.show === 'table' || p.show === 'catalog' ? 's-wide' : 's-col'} s-live"${cfg}>${p.title ? `<h3 class="s-live__title">${esc(p.title)}</h3>` : ''}<div class="s-live__body">${body}</div>${p.note ? `<p class="s-live__note">${inline(esc(p.note))}</p>` : ''}</div>`;
     },
   },
 
