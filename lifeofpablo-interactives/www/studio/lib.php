@@ -7,7 +7,7 @@ declare(strict_types=1);
 
 define('STUDIO_DIR', __DIR__);
 define('WEB_ROOT', dirname(__DIR__));
-const RESERVED_PATHS = ['studio', 'assets', 'media'];
+const RESERVED_PATHS = ['studio', 'assets', 'media', 'api'];
 
 /** Settings that can be changed on Studio's Settings page (saved in data/settings.json). */
 const SETTINGS_KEYS = ['site_name', 'author', 'avatar', 'home', 'nav', 'webmention', 'lang'];
@@ -470,6 +470,49 @@ function snapshot(array $post, bool $force = false): void
 /* ---------- Published paths ---------- */
 
 /** Returns an error message, or null when $path can be used for post $id. */
+/* ---------- Visibility ---------- */
+// public: listed on the homepage, in the feed, sitemap and API, and open to search engines.
+// unlisted: anyone with the link can read it, but it isn't listed anywhere and asks search engines to skip it.
+// private: kept outside the web folder (data/private) and shown by index.php only to you when signed in,
+//          or to someone holding one of the story's private links (?key=...).
+
+function post_visibility(array $post): string
+{
+    $v = $post['visibility'] ?? 'public';
+    return in_array($v, ['public', 'unlisted', 'private'], true) ? $v : 'public';
+}
+
+/** Where a story's published page lives: the web folder, or data/private for private stories. */
+function publish_root(bool $private): string
+{
+    return $private ? data_dir('private') : WEB_ROOT;
+}
+
+/** The private story published at $path, as [id, html file], or null. */
+function private_page(string $path): ?array
+{
+    if (!preg_match('~^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*){0,3}$~', $path)) {
+        return null;
+    }
+    $dir = data_dir('private') . "/$path";
+    $id = is_file("$dir/.studio-post") ? trim((string) file_get_contents("$dir/.studio-post")) : '';
+    return valid_id($id) && is_file("$dir/index.html") ? ['id' => $id, 'file' => "$dir/index.html"] : null;
+}
+
+/** True when $key is one of the story's private links. */
+function share_key_ok(array $post, string $key): bool
+{
+    if (strlen($key) < 16) {
+        return false;
+    }
+    foreach ($post['shareKeys'] ?? [] as $k) {
+        if (hash_equals((string) ($k['key'] ?? ''), $key)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function path_problem(string $path, string $id): ?string
 {
     if (!preg_match('~^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*){0,3}$~', $path)) {
@@ -480,6 +523,10 @@ function path_problem(string $path, string $id): ?string
     }
     $dir = WEB_ROOT . '/' . $path;
     $marker = "$dir/.studio-post";
+    $privateMarker = data_dir('private') . "/$path/.studio-post";
+    if (is_file($privateMarker) && trim((string) file_get_contents($privateMarker)) !== $id) {
+        return 'Another studio post is already published there.';
+    }
     if (is_file($marker)) {
         return trim((string) file_get_contents($marker)) === $id ? null : 'Another studio post is already published there.';
     }
@@ -494,20 +541,44 @@ function path_problem(string $path, string $id): ?string
     return null;
 }
 
-function remove_published(string $path, string $id): void
+/** Takes a story's page down from the web folder and the private folder (wherever it is). */
+function remove_published(string $path, string $id, ?string $onlyRoot = null): void
 {
-    $dir = WEB_ROOT . '/' . $path;
-    $marker = "$dir/.studio-post";
-    if (!is_file($marker) || trim((string) file_get_contents($marker)) !== $id) {
-        return;
+    foreach ($onlyRoot ? [$onlyRoot] : [WEB_ROOT, data_dir('private')] as $root) {
+        $dir = $root . '/' . $path;
+        $marker = "$dir/.studio-post";
+        if (!is_file($marker) || trim((string) file_get_contents($marker)) !== $id) {
+            continue;
+        }
+        @unlink("$dir/index.html");
+        @unlink($marker);
+        // Remove now-empty folders up to the root.
+        while ($dir !== $root && is_dir($dir) && count(scandir($dir)) === 2) {
+            rmdir($dir);
+            $dir = dirname($dir);
+        }
     }
-    @unlink("$dir/index.html");
-    @unlink($marker);
-    // Remove now-empty folders up to the web root.
-    while ($dir !== WEB_ROOT && is_dir($dir) && count(scandir($dir)) === 2) {
-        rmdir($dir);
-        $dir = dirname($dir);
+}
+
+/**
+ * Writes a story's page where its visibility says, and takes down any copy elsewhere.
+ * Also keeps a copy of the story as published, for the public API.
+ */
+function write_published(array $post, string $html): void
+{
+    $path = $post['path'];
+    $private = post_visibility($post) === 'private';
+    $root = publish_root($private);
+    $dir = "$root/$path";
+    if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+        throw new RuntimeException("Can't create the folder $path. Check that PHP can write to " . ($private ? 'studio/data.' : 'the web root.'));
     }
+    write_file_atomic("$dir/.studio-post", $post['id']);
+    write_file_atomic("$dir/index.html", $html);
+    remove_published($path, $post['id'], publish_root(!$private)); // A public page that just went private, or the reverse.
+    $copy = $post;
+    unset($copy['shareKeys']);
+    write_json(data_dir('published') . "/{$post['id']}.json", $copy);
 }
 
 /* ---------- Media: local folder or an S3 bucket (Backblaze B2) ---------- */
@@ -855,4 +926,133 @@ function delete_media(string $name): void
     foreach (variant_names($name) as $v) {
         @unlink(media_dir() . "/$v");
     }
+}
+
+/* ---------- API keys for Live data ----------
+   Kept in data/secrets.json (never served, never sent to the browser). Each key only goes to its own
+   host, so a story can't send it anywhere else, even through a redirect. */
+
+function secrets_file(): string
+{
+    return data_dir() . '/secrets.json';
+}
+
+function secrets_all(): array
+{
+    return read_json(secrets_file()) ?? [];
+}
+
+/** What the editor may see: everything but the key itself. */
+function secrets_view(): array
+{
+    return array_map(fn($s) => [
+        'id' => $s['id'], 'name' => $s['name'], 'host' => $s['host'], 'mode' => $s['mode'], 'field' => $s['field'],
+        'hint' => '••••' . mb_substr($s['value'], -4),
+    ], secrets_all());
+}
+
+function secret_add(array $in): ?string
+{
+    $name = trim(mb_substr((string) ($in['name'] ?? ''), 0, 60));
+    $host = strtolower(trim((string) ($in['host'] ?? '')));
+    $host = (string) (parse_url(str_contains($host, '://') ? $host : "https://$host", PHP_URL_HOST) ?? '');
+    $mode = ($in['mode'] ?? '') === 'query' ? 'query' : 'header';
+    $field = trim((string) ($in['field'] ?? ''));
+    $format = trim((string) ($in['format'] ?? '{key}')) ?: '{key}';
+    $value = trim((string) ($in['value'] ?? ''));
+    if ($name === '' || $value === '') {
+        return 'Give the key a name and paste the key.';
+    }
+    if (!preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/', $host)) {
+        return 'Enter the API’s host, like api.example.com.';
+    }
+    if (!preg_match('/^[A-Za-z0-9_.-]{1,60}$/', $field)) {
+        return $mode === 'header' ? 'Enter the header name, like Authorization or X-API-Key.' : 'Enter the query parameter name, like api_key.';
+    }
+    if ($mode === 'header' && !str_contains($format, '{key}')) {
+        return 'The header value needs {key} where the key goes, like Bearer {key}.';
+    }
+    if (strlen($value) > 4000 || preg_match('/[\r\n]/', $value . $format)) {
+        return 'That key looks wrong. Paste it on one line.';
+    }
+    $all = secrets_all();
+    $all[] = ['id' => bin2hex(random_bytes(6)), 'name' => $name, 'host' => $host, 'mode' => $mode, 'field' => $field, 'format' => $mode === 'header' ? $format : '{key}', 'value' => $value, 'created' => gmdate('c')];
+    write_json(secrets_file(), $all);
+    @chmod(secrets_file(), 0600);
+    return null;
+}
+
+function secret_delete(string $id): void
+{
+    write_json(secrets_file(), array_values(array_filter(secrets_all(), fn($s) => $s['id'] !== $id)));
+}
+
+/**
+ * Fetches JSON for a Live data block, adding the chosen API key (by id) on the server.
+ * The key only goes to the host it was saved for.
+ */
+function fetch_live_data(string $url, string $secretId = ''): mixed
+{
+    require_once __DIR__ . '/inc/Fetch.php';
+    if ($secretId === '') {
+        return Studio\Fetch::json($url);
+    }
+    $secret = null;
+    foreach (secrets_all() as $s) {
+        if ($s['id'] === $secretId) {
+            $secret = $s;
+        }
+    }
+    if (!$secret) {
+        throw new RuntimeException('That API key was removed. Choose another in the block, or none.');
+    }
+    $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+    if ($host !== $secret['host']) {
+        throw new RuntimeException("The key “{$secret['name']}” only works with {$secret['host']}.");
+    }
+    $headers = [];
+    if ($secret['mode'] === 'query') {
+        $url .= (str_contains($url, '?') ? '&' : '?') . rawurlencode($secret['field']) . '=' . rawurlencode($secret['value']);
+    } else {
+        $headers[] = $secret['field'] . ': ' . str_replace('{key}', $secret['value'], $secret['format']);
+    }
+    return Studio\Fetch::json($url, $headers, $secret['host']);
+}
+
+/**
+ * Builds a story's published page on the server with Node.js (bin/render.mjs), the same renderer
+ * the editor uses. Returns the HTML, or null if Node isn't there or the build failed.
+ */
+function render_page_with_node(array $post): ?string
+{
+    $node = getenv('STUDIO_NODE') ?: 'node';
+    $site = tempnam(sys_get_temp_dir(), 'site');
+    $file = tempnam(sys_get_temp_dir(), 'post');
+    $cfg = public_config();
+    $cfg['who'] = '';
+    file_put_contents($site, json_encode($cfg, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    file_put_contents($file, json_encode($post, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    $html = (string) shell_exec(escapeshellarg($node) . ' ' . escapeshellarg(__DIR__ . '/bin/render.mjs') . ' ' . escapeshellarg($file) . ' ' . escapeshellarg($site) . ' 2>/dev/null');
+    @unlink($site);
+    @unlink($file);
+    return stripos($html, '<!doctype html') === 0 ? $html : null;
+}
+
+/** Replaces any string in $data that exactly matches a key of $map. Returns how many it changed. */
+function replace_values(mixed &$data, array $map): int
+{
+    if (is_string($data)) {
+        if (isset($map[$data])) {
+            $data = $map[$data];
+            return 1;
+        }
+        return 0;
+    }
+    $n = 0;
+    if (is_array($data)) {
+        foreach ($data as &$v) {
+            $n += replace_values($v, $map);
+        }
+    }
+    return $n;
 }

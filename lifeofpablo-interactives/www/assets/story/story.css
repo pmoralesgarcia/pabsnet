@@ -309,3 +309,4 @@ html.s-cat-open { overflow: hidden; }
 .s-mentions__form button:disabled { opacity: .6; }
 .s-mentions__form p { margin: 0; font-size: .95rem; }
 @media print { .s-mentions__form { display: none; } }
+.s-endnote[hidden] { display: none; }

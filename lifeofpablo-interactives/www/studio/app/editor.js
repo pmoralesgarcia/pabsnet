@@ -245,6 +245,73 @@ const TEMPLATES = {
       mk('details', {}),
     ],
   },
+  letter: {
+    label: 'Letter', desc: 'A note to one person or a small group. No menu, no fuss.', theme: 'letter', options: { hideNav: true },
+    blocks: () => [
+      mk('text', { body: 'A sentence or two to set the scene, before the letter itself.', size: 'large' }, { anim: 'fade', pad: 'l' }),
+      mk('letter', { greeting: 'Dear Mom,', body: 'Write it the way you would say it.\n\nShort paragraphs. One thought at a time.', signoff: 'Love,', signature: 'Pablo', date: '' }, { pad: 'l' }),
+      mk('image', { width: 'column', caption: 'A photo that says the rest.' }, { anim: 'fade' }),
+      mk('text', { body: 'P.S. The little thing you almost forgot to say.' }, { anim: 'fade' }),
+    ],
+  },
+  review: {
+    label: 'Year in review', desc: 'Big numbers, a timeline of the year and the photos that stuck.', theme: 'newsroom',
+    blocks: () => [
+      mk('hero', { kicker: 'Year in review', title: 'My 2026, in twelve months', subtitle: 'What I did, where I went, and what I’d do again.', align: 'left', height: 'tall' }),
+      mk('stats', { items: [{ value: 12, prefix: '', suffix: '', decimals: 0, label: 'cities' }, { value: 365, prefix: '', suffix: '', decimals: 0, label: 'albums' }, { value: 48, prefix: '', suffix: '', decimals: 0, label: 'posts' }] }, { pad: 'l' }),
+      mk('text', { body: 'The short version of the year, in a paragraph.', size: 'large', dropcap: true }),
+      mk('timeline', { items: [{ date: 'January', title: 'Where it started', body: 'The first big thing.', image: '' }, { date: 'June', title: 'The middle', body: 'What changed.', image: '' }, { date: 'December', title: 'How it ended', body: 'Where I landed.', image: '' }] }),
+      mk('chart', { title: 'Where the year went', data: 'Work, 40\nTravel, 20\nFamily, 25\nMusic, 15', unit: '%', note: '' }),
+      mk('gallery', { columns: '3' }),
+      mk('quote', { text: 'The one thing I want to remember from this year.', style: 'big' }, { pad: 'l' }),
+    ],
+  },
+  data: {
+    label: 'Data story', desc: 'Numbers that explain something, with live data from an API.', theme: 'zine',
+    blocks: () => [
+      mk('hero', { kicker: 'By the numbers', title: 'What the data says about my city', subtitle: 'One question, a few charts, and what I made of them.', height: 'half', align: 'left' }),
+      mk('text', { body: 'Start with the question, and why you asked it.', size: 'large' }),
+      mk('live', { show: 'number', path: 'length', label: 'records in the data', title: '' }, { pad: 'l' }),
+      mk('chart', { title: 'The main finding', data: 'First, 42\nSecond, 31\nThird, 18\nOther, 9', unit: '', note: 'Source: where the numbers came from.' }),
+      mk('text', { body: 'What stands out, in plain words. One idea per paragraph.' }),
+      mk('live', { show: 'table', title: 'The data itself', limit: 10 }),
+      mk('aside', { label: 'How I did this', body: 'Where the data came from, and anything that might skew it.' }),
+      mk('details', { items: [{ title: 'Methods and caveats', body: 'The longer explanation for anyone who wants it.' }] }),
+    ],
+  },
+  thennow: {
+    label: 'Then and now', desc: 'Before-and-after sliders for places, projects and people that changed.', theme: 'journal',
+    blocks: () => [
+      mk('hero', { title: 'Then and now', subtitle: 'Ten years, the same places, a different me.', align: 'bottom', overlay: 0.45 }),
+      mk('text', { body: 'What changed, and what didn’t.', size: 'large', dropcap: true }),
+      mk('compare', { beforeLabel: 'Then', afterLabel: 'Now', caption: 'Drag to compare.' }),
+      mk('mediatext', { body: 'The story behind this place.' }),
+      mk('compare', { beforeLabel: 'Then', afterLabel: 'Now', caption: '' }),
+      mk('timeline'),
+      mk('quote', { text: 'What I’d tell the person in the first photo.', style: 'pull' }, { pad: 'l' }),
+    ],
+  },
+  guide: {
+    label: 'Places guide', desc: 'A map of favorite spots, with a photo and a tip for each.', theme: 'ocean',
+    blocks: () => [
+      mk('hero', { kicker: 'A local’s guide', title: 'My favorite corners of Sacramento', subtitle: 'Where I take friends when they visit.', height: 'tall' }),
+      mk('text', { body: 'Who this guide is for, and how to use it.' }),
+      mk('map', { lat: 38.5816, lng: -121.4944, zoom: 12, markers: [{ lat: 38.5767, lng: -121.4934, label: 'Coffee' }, { lat: 38.5781, lng: -121.5056, label: 'Old Sacramento' }, { lat: 38.5770, lng: -121.4695, label: 'Dinner' }] }),
+      mk('heading', { kicker: 'Stop 1', text: 'Coffee' }),
+      mk('mediatext', { body: 'What to order, when to go, and what makes it special.' }),
+      mk('heading', { kicker: 'Stop 2', text: 'Old Sacramento' }),
+      mk('mediatext', { body: 'Why it’s worth it, even if you think it’s touristy.', side: 'right' }),
+      mk('details', { items: [{ title: 'Getting around', body: 'Bikes, buses and where to park.' }, { title: 'When to visit', body: 'The best months and the ones to skip.' }] }),
+    ],
+  },
+  collection: {
+    label: 'Collection', desc: 'A searchable shelf of things you own or love, from an API. Like Vinyls.', theme: 'night',
+    blocks: () => [
+      mk('hero', { kicker: 'The collection', title: 'Books I own', subtitle: 'A shelf you can search.', height: 'half', align: 'left' }),
+      mk('live', { show: 'number', path: 'length', label: 'on the shelf' }, { pad: 'l' }),
+      mk('live', { show: 'catalog', catTitle: 'title', catBy: 'author', catYear: 'year', catImage: 'cover', catFields: 'publisher: Publisher\ngenre: Genre', catNotes: 'notes', catLink: 'url', catLinkLabel: 'More info', catNoun: 'books', note: 'Paste your list’s API address in this block, then click Load data.' }),
+    ],
+  },
 };
 
 /* ---------- Router ---------- */
@@ -306,10 +373,12 @@ function card(p) {
     h('button', { class: 'card-thumb', type: 'button', onclick: open, 'aria-label': 'Edit ' + (p.title || 'Untitled') }, thumb ? h('img', { src: thumb, alt: '', loading: 'lazy' }) : h('span', {}, (p.title || '?').trim().charAt(0).toUpperCase())),
     h('div', { class: 'card-body' },
       h('span', { class: 'pill ' + cls }, label),
+      p.published && p.published.visibility && p.published.visibility !== 'public' ? h('span', { class: 'pill vis' }, VISIBILITY[p.published.visibility][0]) : null,
       h('h3', {}, h('a', { href: '#/edit/' + p.id }, p.title || 'Untitled story')),
       h('p', { class: 'muted small' }, p.path ? '/' + p.path : 'No web address yet', ' · ', p.blocks + ' blocks · edited ' + ago(p.updated))),
     h('div', { class: 'card-actions' },
       p.published ? h('a', { class: 'btn small ghost', href: liveUrl(p.published.path), target: '_blank', rel: 'noopener' }, 'View') : null,
+      p.published ? h('button', { class: 'btn small ghost', type: 'button', onclick: () => shareDialog(p) }, 'Share') : null,
       p.published ? h('button', { class: 'btn small ghost', type: 'button', onclick: async () => { if (await unpublish(p)) renderDashboard(); } }, 'Unpublish') : null,
       h('button', { class: 'btn small ghost', type: 'button', onclick: async () => { await api.post('duplicate', { id: p.id }); toast('Copied.'); renderDashboard(); } }, 'Duplicate'),
       h('button', { class: 'btn small ghost danger-text', type: 'button', onclick: async () => {
@@ -379,6 +448,10 @@ async function renderSettings() {
       h('p', { class: 'small' }, 'Menu links, your name and the webmention address are written into each page when it’s published. After changing them, republish to update every live story.'),
       h('button', { type: 'button', class: 'btn', onclick: (e) => republishAll(e.currentTarget) }, 'Republish all stories'),
     ]),
+    group('API keys for Live data', [
+      h('p', { class: 'small' }, 'For APIs that need a key. Studio keeps keys on the server and adds them when it fetches; they never appear in a story or reach your browser again. Each key only goes to the host you enter.'),
+      secretsBox(),
+    ]),
     group('How Studio is set up', [
       h('dl', { class: 'facts' },
         h('dt', {}, 'Stories live at'), h('dd', {}, h('a', { href: info.siteUrl, target: '_blank', rel: 'noopener' }, info.siteUrl)),
@@ -388,6 +461,40 @@ async function renderSettings() {
         h('dt', {}, 'Largest upload'), h('dd', {}, info.maxUploadMb + ' MB')),
       h('p', { class: 'field-help' }, 'These come from the server’s STUDIO_ settings (see studio/README.md).'),
     ]));
+}
+
+/* API keys: listed by name; the key itself is write-only. */
+function secretsBox() {
+  const box = h('div', { class: 'secrets' }, h('p', { class: 'muted small' }, 'Loading…'));
+  const draw = (list) => {
+    S.secrets = list;
+    const mode = h('select', { name: 'mode', 'aria-label': 'How the API wants the key', onchange: (e) => { const q = e.target.value === 'query'; form.elements.field.placeholder = q ? 'api_key' : 'Authorization'; form.elements.format.hidden = q; } },
+      h('option', { value: 'header' }, 'In a header'), h('option', { value: 'query' }, 'In the address (?api_key=…)'));
+    const form = h('form', { class: 'secret-form', onsubmit: async (e) => {
+      e.preventDefault();
+      const f = e.target.elements;
+      try { draw((await api.post('secret_add', { name: f.name.value, host: f.host.value, mode: f.mode.value, field: f.field.value, format: f.format.value, value: f.value.value })).secrets); toast('Key saved.', 'ok'); }
+      catch (err) { toast(err.message, 'error', 7000); }
+    } },
+      h('div', { class: 'secret-grid' },
+        h('input', { name: 'name', placeholder: 'Name, like OpenWeather', 'aria-label': 'Key name', required: true }),
+        h('input', { name: 'host', placeholder: 'API host, like api.openweathermap.org', 'aria-label': 'API host', required: true, autocapitalize: 'off', spellcheck: 'false' }),
+        mode,
+        h('input', { name: 'field', placeholder: 'Authorization', 'aria-label': 'Header or parameter name', required: true, autocapitalize: 'off', spellcheck: 'false' }),
+        h('input', { name: 'format', value: 'Bearer {key}', 'aria-label': 'Header value, with {key} where the key goes', title: 'Header value, with {key} where the key goes', autocapitalize: 'off', spellcheck: 'false' }),
+        h('input', { name: 'value', type: 'password', placeholder: 'The key', 'aria-label': 'The key', required: true, autocomplete: 'off' })),
+      h('button', { type: 'submit', class: 'btn small primary' }, 'Save key'));
+    box.replaceChildren(
+      list.length ? h('ul', { class: 'secret-list' }, list.map((k) => h('li', {},
+        h('div', {}, h('strong', {}, k.name), h('span', { class: 'muted small' }, ` · ${k.host} · ${k.mode === 'query' ? `?${k.field}=` : `${k.field} header`} · ${k.hint}`)),
+        h('button', { type: 'button', class: 'btn small ghost danger-text', onclick: async () => {
+          if (!(await confirmDialog('Delete this key?', `Live data blocks using “${k.name}” will keep their saved data, but won't update until you choose another key.`))) return;
+          try { draw((await api.post('secret_delete', { id: k.id })).secrets); } catch (err) { toast(err.message, 'error'); }
+        } }, 'Delete')))) : h('p', { class: 'muted small' }, 'No keys yet.'),
+      form);
+  };
+  api.get('secrets').then((r) => draw(r.secrets)).catch((err) => box.replaceChildren(h('p', { class: 'bad' }, err.message)));
+  return box;
 }
 
 /** Rebuilds every live story whose draft matches what's published, with the current settings. */
@@ -422,7 +529,7 @@ async function newStory() {
   });
   if (!pick) return;
   const t = TEMPLATES[pick];
-  const { post } = await api.post('create', { post: { title: 'Untitled story', description: '', kicker: '', date: today(), author: S.site.author, theme: { preset: t.theme, ...THEMES[t.theme] }, blocks: t.blocks() } });
+  const { post } = await api.post('create', { post: { title: 'Untitled story', description: '', kicker: '', date: today(), author: S.site.author, theme: { preset: t.theme, ...THEMES[t.theme] }, ...(t.options || {}), blocks: t.blocks() } });
   location.hash = '#/edit/' + post.id;
 }
 
@@ -805,7 +912,7 @@ function setMeta(key, value) {
   }
   if (key === 'theme') { const st = S.fdoc?.getElementById('s-theme'); if (st) st.textContent = themeCss(value); }
   if (key === 'css') { const st = S.fdoc?.getElementById('s-custom'); if (st) st.textContent = safeCss(value); }
-  if (['title', 'description', 'kicker'].includes(key) && S.post.blocks[0]?.type !== 'hero') mountSoon();
+  if ((['title', 'description', 'kicker'].includes(key) && S.post.blocks[0]?.type !== 'hero') || ['hideNav', 'hideFooter'].includes(key)) mountSoon();
 }
 
 function undo() { step(S.hist, S.fut); }
@@ -973,13 +1080,98 @@ async function publishedMenu() {
   const r = await dialog({
     title: 'This story is live',
     body: h('div', {}, h('p', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, url)), h('p', { class: 'muted small' }, 'Published ' + ago(S.post.published.at) + '. Changes you make are saved as a draft until you publish again. Use Publish again after a design or template change to rebuild the page.')),
-    actions: [{ label: 'Unpublish', value: 'off', kind: 'danger-text ghost' }, { label: 'Publish again', value: 'again' }, { label: 'Copy link', value: 'copy' }, { label: 'Open', value: 'open', kind: 'primary' }],
+    actions: [{ label: 'Unpublish', value: 'off', kind: 'danger-text ghost' }, { label: 'Publish again', value: 'again' }, { label: 'Open', value: 'open' }, { label: 'Share…', value: 'share', kind: 'primary' }],
   });
   if (r === 'open') window.open(url, '_blank', 'noopener');
   if (r === 'copy') { await navigator.clipboard?.writeText(url); toast('Link copied.'); }
   if (r === 'off') unpublish();
   if (r === 'again') publishNow();
+  if (r === 'share') shareDialog();
 }
+/* ---------- Visibility and sharing ---------- */
+const VISIBILITY = {
+  public: ['Public', 'On the homepage, in the feed and in search engines.'],
+  unlisted: ['Unlisted', 'Anyone with the link can read it. It isn’t listed anywhere, and search engines are asked to skip it.'],
+  private: ['Private', 'Only you, while signed in, and people you give a private link to.'],
+};
+const visibilityOf = (p) => (VISIBILITY[p?.visibility] ? p.visibility : 'public');
+
+function visibilityField(p) {
+  const v = visibilityOf(p);
+  const live = p.published && (p.published.visibility || 'public');
+  return h('div', { class: 'field' },
+    h('label', {}, 'Who can see it'),
+    h('div', { class: 'vis-choices', role: 'radiogroup', 'aria-label': 'Who can see it' }, Object.entries(VISIBILITY).map(([k, [label, help]]) =>
+      h('button', { type: 'button', role: 'radio', 'aria-checked': String(v === k), class: 'vis-choice' + (v === k ? ' is-on' : ''), onclick: () => { setMeta('visibility', k); renderLeft(); } },
+        h('strong', {}, label), h('span', {}, help)))),
+    live && live !== v ? h('p', { class: 'field-help warn' }, `The live page is still ${VISIBILITY[live][0].toLowerCase()} until you publish again.`) : null);
+}
+
+/** Share a published story: copy the link, send it, and (for private stories) manage private links. */
+async function shareDialog(p = S.post) {
+  if (!p?.published) return toast('Publish the story first, then share it.');
+  const full = p.blocks ? p : (await api.get('get', { id: p.id })).post;
+  const url = liveUrl(full.published.path);
+  const vis = full.published.visibility || 'public';
+  const title = full.title || 'A story';
+  const copy = async (text, what = 'Link') => {
+    try { await navigator.clipboard.writeText(text); return toast(`${what} copied.`, 'ok'); } catch { /* try the older way */ }
+    const tmp = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+    tmp.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    document.body.append(tmp); tmp.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch { /* not allowed */ }
+    tmp.remove();
+    toast(ok ? `${what} copied.` : 'Your browser didn’t allow copying. Select the link and copy it.', ok ? 'ok' : 'error');
+  };
+  const keysBox = h('div', { class: 'share-keys' });
+  const drawKeys = (keys) => keysBox.replaceChildren(
+    ...(keys || []).map((k) => {
+      const link = `${url}?key=${k.key}`;
+      return h('div', { class: 'share-key' },
+        h('div', {}, h('strong', {}, k.label), h('span', { class: 'muted small' }, ' · made ' + ago(k.created))),
+        h('div', { class: 'share-row' },
+          h('input', { value: link, readonly: true, 'aria-label': k.label + ' link', onfocus: (e) => e.target.select() }),
+          h('button', { type: 'button', class: 'btn small', onclick: () => copy(link) }, 'Copy'),
+          h('button', { type: 'button', class: 'btn small ghost danger-text', onclick: async () => {
+            if (!(await confirmDialog('Turn off this private link?', `Anyone using “${k.label}” won’t be able to open the story any more.`, 'Turn off'))) return;
+            try { drawKeys((await api.post('share_revoke', { id: full.id, key: k.key })).shareKeys); } catch (err) { toast(err.message, 'error'); }
+          } }, 'Turn off')));
+    }),
+    h('form', { class: 'share-row', onsubmit: async (e) => {
+      e.preventDefault();
+      const label = e.target.elements.label.value.trim() || 'Private link';
+      try { const r = await api.post('share_key', { id: full.id, label }); full.shareKeys = r.shareKeys; drawKeys(r.shareKeys); e.target.reset(); copy(`${url}?key=${r.shareKeys.at(-1).key}`, 'New private link'); }
+      catch (err) { toast(err.message, 'error'); }
+    } }, h('input', { name: 'label', placeholder: 'Who it’s for, like Mom or Workshop group', 'aria-label': 'Who the private link is for' }), h('button', { type: 'submit', class: 'btn small primary' }, 'Make a private link')));
+  if (vis === 'private') drawKeys(full.shareKeys);
+  const text = `${title} ${url}`;
+  const mastodon = () => {
+    const saved = localStorage.getItem('studio-mastodon') || '';
+    const server = (prompt('Your Mastodon server (like mastodon.social):', saved) || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(server)) return;
+    localStorage.setItem('studio-mastodon', server);
+    window.open(`https://${server}/share?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  };
+  return dialog({
+    title: 'Share “' + title + '”', wide: true,
+    body: h('div', { class: 'share' },
+      h('p', { class: 'share-vis' }, h('span', { class: 'pill ' + (vis === 'public' ? 'live' : 'draft') }, VISIBILITY[vis][0]), ' ', VISIBILITY[vis][1]),
+      vis === 'private' ? null : [
+        h('div', { class: 'share-row' }, h('input', { value: url, readonly: true, 'aria-label': 'Link', onfocus: (e) => e.target.select() }), h('button', { type: 'button', class: 'btn primary', onclick: () => copy(url) }, 'Copy link')),
+        h('div', { class: 'share-buttons' },
+          navigator.share ? h('button', { type: 'button', class: 'btn', onclick: () => navigator.share({ title, url }).catch(() => {}) }, 'Share…') : null,
+          h('a', { class: 'btn', href: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}` }, 'Email'),
+          h('a', { class: 'btn', href: `https://bsky.app/intent/compose?text=${encodeURIComponent(text)}`, target: '_blank', rel: 'noopener' }, 'Bluesky'),
+          h('button', { type: 'button', class: 'btn', onclick: mastodon }, 'Mastodon')),
+      ],
+      vis === 'private' ? [
+        h('p', { class: 'small' }, 'You can open ', h('a', { href: url, target: '_blank', rel: 'noopener' }, url.replace(/^https?:\/\//, '')), ' while signed in. To let someone else read it, make a private link for them. Turn a link off any time.'),
+        keysBox,
+      ] : null),
+    actions: [{ label: 'Done', value: true, kind: 'primary' }],
+  });
+}
+
 /** Takes a story's page down. Works from the editor (no argument) or a dashboard card. */
 async function unpublish(p = S.post) {
   if (!p?.published) return false;
@@ -1088,13 +1280,16 @@ function storyPanel() {
         h('div', { class: 'path-row' }, h('span', { class: 'path-prefix' }, S.site.siteUrl.replace(/^https?:\/\//, '')), pathInput),
         pathMsg,
         !p.path ? h('button', { type: 'button', class: 'btn small', onclick: () => { pathInput.value = suggested; setMeta('path', suggested); checkPath(suggested); } }, 'Use ' + suggested) : null),
-      h('div', { class: 'field toggle-field' }, h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: !p.unlisted, onchange: (e) => setMeta('unlisted', !e.target.checked) }), h('span', { class: 'track' }), h('span', {}, 'List on the homepage')), h('p', { class: 'field-help' }, 'Turn off for pages like an about page. Publish again to apply.')),
-      pub ? h('p', { class: 'small' }, 'Live at ', h('a', { href: liveUrl(pub.path), target: '_blank', rel: 'noopener' }, '/' + pub.path), ' since ' + ago(pub.at) + '. ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); unpublish(); } }, 'Unpublish')) : h('p', { class: 'muted small' }, 'Not published yet.'),
+      visibilityField(p),
+      (p.visibility || 'public') === 'public' ? h('div', { class: 'field toggle-field' }, h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: !p.unlisted, onchange: (e) => setMeta('unlisted', !e.target.checked) }), h('span', { class: 'track' }), h('span', {}, 'List on the homepage, feed and API')), h('p', { class: 'field-help' }, 'Turn off for pages like an about page. It stays public and searchable.')) : null,
+      pub ? h('p', { class: 'small' }, 'Live at ', h('a', { href: liveUrl(pub.path), target: '_blank', rel: 'noopener' }, '/' + pub.path), ' since ' + ago(pub.at) + '. ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); shareDialog(); } }, 'Share'), ' · ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); unpublish(); } }, 'Unpublish')) : h('p', { class: 'muted small' }, 'Not published yet.'),
     ]),
     group('Look', [
       h('div', { class: 'themes' }, Object.entries(THEMES).map(([k, t]) => h('button', { type: 'button', class: 'theme' + (theme.preset === k ? ' is-on' : ''), style: `background:${t.bg};color:${t.fg}`, 'aria-pressed': String(theme.preset === k), onclick: () => { setTheme({ preset: k, ...t }); renderLeft(); } }, h('b', { style: `color:${t.accent}` }, 'Aa'), h('span', {}, t.label)))),
       row('Body font', selectEl(FONT_CHOICES, theme.body || 'serif', (v) => setTheme({ body: v, preset: '' }))),
       row('Heading font', selectEl(FONT_CHOICES, theme.head || 'serif', (v) => setTheme({ head: v, preset: '' }))),
+      h('div', { class: 'field toggle-field' }, h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: !p.hideNav, onchange: (e) => setMeta('hideNav', !e.target.checked) }), h('span', { class: 'track' }), h('span', {}, 'Show the site menu')), h('p', { class: 'field-help' }, 'Your name and the menu links at the top.')),
+      h('div', { class: 'field toggle-field' }, h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: !p.hideFooter, onchange: (e) => setMeta('hideFooter', !e.target.checked) }), h('span', { class: 'track' }), h('span', {}, 'Show the footer')), h('p', { class: 'field-help' }, 'Your name and the date at the end. Hidden, it stays in the page for IndieWeb readers.')),
       h('div', { class: 'color-trio' },
         colorField('Page', theme.bg, (v) => setTheme({ bg: v, preset: '' }), false),
         colorField('Text', theme.fg, (v) => setTheme({ fg: v, preset: '' }), false),
@@ -1206,6 +1401,12 @@ function buildField(f, value, set, key, setAt) {
       return listField(f, value || [], set, key, setAt);
     case 'fetch':
       return liveDataField(S.sel);
+    case 'secret': {
+      const sel = h('select', { id, onchange: (e) => set(e.target.value) }, h('option', { value: '' }, 'None'));
+      const fill = (list) => sel.replaceChildren(h('option', { value: '' }, 'None'), ...list.map((k) => h('option', { value: k.id, selected: k.id === value ? true : null }, `${k.name} (${k.host})`)));
+      if (S.secrets) fill(S.secrets); else api.get('secrets').then((r) => { S.secrets = r.secrets; fill(r.secrets); }).catch(() => {});
+      return h('div', { class: 'field' }, label, sel, h('p', { class: 'field-help' }, 'Add keys on the Settings page. With a key, the data updates when you publish (and overnight), never in readers’ browsers.'));
+    }
     default:
       control = h('input', { id, value: value ?? '', placeholder: f.placeholder || null, oninput: (e) => set(e.target.value) });
   }
@@ -1232,7 +1433,7 @@ async function loadLiveData(id, { quiet = false } = {}) {
   const b = findBlock(id);
   if (!b || !b.props.url) { if (!quiet) toast('Paste an API address first.'); return false; }
   try {
-    const r = await api.post('fetch_data', { url: b.props.url });
+    const r = await api.post('fetch_data', { url: b.props.url, secret: b.props.secret || '' });
     commit(null);
     b.props.data = r.data; b.props.fetchedAt = r.at;
     patchBlock(id, true);
@@ -1369,7 +1570,7 @@ async function mediaLibrary(kind = 'image') {
   api.get('media').then((r) => { items = r.media; draw(); }).catch((err) => grid.replaceChildren(h('p', { class: 'bad' }, err.message)));
   return dialog({
     title: 'Media library', wide: true,
-    body: (done) => { choose = done; return h('div', { class: 'lib' }, drop, status, tabs, grid, h('p', { class: 'muted small lib-where' }, (S.site.mediaStorage === 's3' ? 'Files are stored in your Backblaze B2 bucket.' : 'Files are stored on this server, in the media folder.') + ` Photos are scaled to ${S.site.imageMaxPx || 2400} px and saved smaller; videos are converted to MP4 (up to ${S.site.maxVideoMb || 600} MB each).`)); },
+    body: (done) => { choose = done; return h('div', { class: 'lib' }, drop, status, tabs, grid, S.site.mediaStorage === 's3' ? null : h('p', { class: 'lib-warn' }, h('strong', {}, 'Uploads aren’t going to Backblaze B2. '), 'They’re saved in www/media on this computer. To use the bucket, set STUDIO_MEDIA_STORAGE=s3, STUDIO_S3_KEY_ID and STUDIO_S3_SECRET in lifeofpablo-interactives/.env and restart run-local.sh.'), h('p', { class: 'muted small lib-where' }, (S.site.mediaStorage === 's3' ? 'Files are stored in your Backblaze B2 bucket.' : 'Files are stored on this server, in the media folder.') + ` Photos are scaled to ${S.site.imageMaxPx || 2400} px and saved smaller; videos are converted to MP4 (up to ${S.site.maxVideoMb || 600} MB each).`)); },
   });
 }
 

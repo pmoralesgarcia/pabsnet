@@ -42,10 +42,33 @@ There are two locks: Kanidm only lets members of `interactives-studio-users` sig
 ### Or a password (also works as a backup)
 
 ```
-php -r 'echo password_hash(readline("Password: "), PASSWORD_DEFAULT), "\n";'
+php lifeofpablo-interactives/www/studio/bin/set-password.php
 ```
 
-Put the result in `password_hash` or `STUDIO_PASSWORD_HASH`. Leave it empty to allow OIDC only.
+It asks for the password twice without showing it, and saves only its hash in `studio/config.php` (ignored by git). Run it again to change the password. On the server you can use `STUDIO_PASSWORD_HASH` instead. Without a password, only Kanidm (OIDC) works.
+
+### Working on your Mac
+
+`run-local.sh` reads `lifeofpablo-interactives/.env`, the same `STUDIO_*` variables Docker Compose uses (copy `.env.example`; git ignores `.env`). Write `$` as `$$` there, as Compose expects. For uploads to go to B2 like on the server:
+
+```
+STUDIO_MEDIA_STORAGE=s3
+STUDIO_S3_KEY_ID=...      # 1Password, item interactives-studio
+STUDIO_S3_SECRET=...
+```
+
+Then:
+
+```
+sh lifeofpablo-interactives/run-local.sh
+```
+
+and open http://localhost:8080/studio/. Sign in with `STUDIO_PASSWORD_HASH` from `.env`, or set a password with `php lifeofpablo-interactives/www/studio/bin/set-password.php` (saved in the git-ignored `studio/config.php`). Kanidm doesn't appear locally unless you add its settings. The server also handles `/api/`, `/feed.xml` and `/sitemap.xml` the way nginx does.
+
+- Your Mac keeps its own copy of the stories in `studio/data/` (ignored by git). The first time, Studio fills it from `seed/`.
+- Publishing writes the pages into `www/`, so commit and push them, and the deploy puts them online.
+- Without the B2 settings, uploads go to `www/media/`, and the media library says so. To move them to the bucket later and update the stories that use them: `sh lifeofpablo-interactives/run-local.sh php studio/bin/move-media-to-b2.php`.
+- Pick one place to edit. Studio on the server has its own copy of the stories, so changes made there and on your Mac don't meet, and a page changed in both places stops the deploy's `git pull`.
 
 ### Uploads to Backblaze B2
 
@@ -111,6 +134,34 @@ Studio saves a copy of the data with the story and fetches it again every time y
 
 The server only calls public addresses: it refuses private and local networks, and stops after 10 seconds or 2 MB.
 
+### Who can see a story
+
+In the Story tab, under Web address:
+
+- **Public**: on the homepage, in the feed, sitemap and API, and open to search engines. "List on the homepage, feed and API" can be turned off for pages like an about page; they stay public and searchable.
+- **Unlisted**: anyone with the link can read it. It isn't listed anywhere, and asks search engines to skip it.
+- **Private**: published to `studio/data/private/` instead of the web folder, so nginx never serves it. `index.php` shows it only to you while signed in, or to someone with a private link (`/path/?key=…`), with no caching or indexing and no referrer. Photos and videos in a private story are still ordinary media addresses; they're just hard to guess.
+
+Changing visibility takes effect when you publish again; the Story tab says so until you do.
+
+### Sharing
+
+**Share** (on each published story in the list, in the Published menu, and in the Story tab) has the link, Copy, your device's share sheet, email, Bluesky and Mastodon. For private stories it makes private links instead: name each one for who it's for, and turn it off any time.
+
+### API keys for Live data
+
+Settings → **API keys for Live data** stores a key with the host it belongs to, and whether the API wants it in a header (like `Authorization: Bearer {key}`) or in the address (like `?api_key=`). Keys live in `data/secrets.json`; the editor only ever sees their names and last four characters. Pick a key in a Live data block, and Studio adds it on the server when it fetches, now or overnight. A key is never sent to any other host, even through a redirect, and blocks with a key never refresh in readers' browsers.
+
+### Public API
+
+Read-only JSON of published stories, open to any site:
+
+- `/api/` lists what's here
+- `/api/stories.json`: every story on the homepage, newest first (title, summary, date, link, image)
+- `/api/stories/<path>.json`: one story as published, with its blocks
+
+Only public stories listed on the homepage appear. A story's details come from the copy saved when it was published, never from a newer draft.
+
 ### Feed, sitemap and webmentions
 
 - `/feed.xml` (RSS) and `/sitemap.xml` list every story on the homepage, built from the published pages. Stories and the homepage link to the feed, and `robots.txt` points to the sitemap.
@@ -126,7 +177,9 @@ If photos have no description (alt text), Publish lists them so you can describe
 
 ### Keeping live data fresh
 
-`bin/refresh-live.php` refetches every Live data block in published stories and rebuilds their pages, skipping stories with unpublished changes. The "Refresh interactives live data" GitHub workflow runs it nightly; run it by hand with `docker exec -u www-data interactives php /var/www/html/studio/bin/refresh-live.php`. It builds pages with Node.js (`bin/render.mjs`), which the Dockerfile installs.
+Publishing always fetches Live data fresh, so republishing a story (on your Mac, then pushing) updates it.
+
+`bin/refresh-live.php` can also refetch every Live data block on the server and rebuild those pages, skipping stories with unpublished changes. The "Refresh interactives live data" GitHub workflow runs it, but only when you start it from the Actions tab: a page rebuilt on the server stops the deploy's `git pull` the next time that page changes in git. Run it by hand with `docker exec -u www-data interactives php /var/www/html/studio/bin/refresh-live.php`. It builds pages with Node.js (`bin/render.mjs`), which the Dockerfile installs.
 
 ### Custom code
 
@@ -150,6 +203,11 @@ If photos have no description (alt text), Publish lists them so you can describe
 | `media/` | Uploaded photos, video and audio, when not using B2 |
 
 Published pages link to `assets/story/`, so style fixes there reach every story without republishing. If you change the page template in `render.js`, open each story, click Published, then Publish again.
+
+## Story options and templates
+
+- Story tab → Look: **Show the site menu** and **Show the footer** can be turned off per story. A hidden footer stays in the page (invisible), so IndieWeb readers still see the author and date.
+- New story offers ten starters: Blank page, Personal essay, Photo story, Trip log, Letter (starts without the menu), Year in review, Data story, Then and now, Places guide and Collection (a searchable shelf from an API, like Vinyls). Add your own in `TEMPLATES` in `app/editor.js`.
 
 ## Writing tips
 

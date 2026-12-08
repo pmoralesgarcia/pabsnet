@@ -67,9 +67,12 @@ export function renderPage(post, site, { mode = 'publish', base = baseFor(post.p
   const hasHero = (post.blocks || [])[0]?.type === 'hero';
   const nav = (site.nav || []).map(([label, href]) => `<a href="${esc(href)}">${esc(label)}</a>`).join('');
   const author = post.author || site.author || '';
+  // public, unlisted (link only) or private (signed in, or a private link).
+  // A public story can also stay off the homepage, feed and API (`unlisted: true`), like an about page.
+  const visibility = ['public', 'unlisted', 'private'].includes(post.visibility) ? post.visibility : 'public';
 
   return `<!doctype html>
-<html lang="${esc(post.lang || site.lang || 'en')}" class="${mode === 'edit' ? 'is-editor' : ''}">
+<html lang="${esc(post.lang || site.lang || 'en')}" class="${mode === 'edit' ? 'is-editor' : mode === 'preview' ? 'is-preview' : ''}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -81,10 +84,11 @@ ${mode === 'publish' ? `${url ? `<link rel="canonical" href="${esc(url)}">` : ''
 ${desc ? `<meta property="og:description" content="${esc(desc)}">` : ''}
 ${url ? `<meta property="og:url" content="${esc(url)}">` : ''}
 ${coverAbs ? `<meta property="og:image" content="${esc(coverAbs)}"><meta name="twitter:card" content="summary_large_image">` : ''}
-${site.webmention ? `<link rel="webmention" href="${esc(site.webmention)}">` : ''}
-${siteUrl ? `<link rel="alternate" type="application/rss+xml" title="${esc(site.siteName || 'Stories')}" href="${esc(siteUrl)}feed.xml">` : ''}
+${site.webmention && visibility !== 'private' ? `<link rel="webmention" href="${esc(site.webmention)}">` : ''}
+${siteUrl && visibility !== 'private' ? `<link rel="alternate" type="application/rss+xml" title="${esc(site.siteName || 'Stories')}" href="${esc(siteUrl)}feed.xml">` : ''}
 <meta property="article:published_time" content="${esc(post.date || (post.created || '').slice(0, 10))}">
-${post.unlisted ? '<meta name="studio:unlisted" content="true">' : ''}
+${visibility !== 'public' || post.unlisted ? '<meta name="studio:unlisted" content="true">' : ''}
+${visibility !== 'public' ? '<meta name="robots" content="noindex">' : ''}
 <meta name="generator" content="lifeofpablo Studio">` : '<meta name="robots" content="noindex">'}
 <link rel="stylesheet" href="${esc(base)}assets/story/story.css">
 <style id="s-theme">${themeCss(post.theme)}</style>
@@ -93,13 +97,13 @@ ${mode === 'edit' ? '' : String(post.headCode || '')}
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="story">
-<nav class="s-nav${hasHero ? ' s-nav--over' : ''}"><a class="s-nav__home" href="${esc(site.home || '/')}">${site.avatar ? `<img src="${esc(site.avatar)}" alt="">` : ''}<span>${esc(site.author || '')}</span></a><span class="s-nav__links">${nav}</span></nav>
+${post.hideNav ? '' : `<nav class="s-nav${hasHero ? ' s-nav--over' : ''}"><a class="s-nav__home" href="${esc(site.home || '/')}">${site.avatar ? `<img src="${esc(site.avatar)}" alt="">` : ''}<span>${esc(site.author || '')}</span></a><span class="s-nav__links">${nav}</span></nav>`}
 <article class="h-entry">
 ${hasHero ? '' : `<header class="s-col s-masthead">${post.kicker ? `<p class="s-kicker">${esc(post.kicker)}</p>` : ''}<h1 class="p-name">${esc(title)}</h1>${desc ? `<p class="s-masthead__dek p-summary">${esc(desc)}</p>` : ''}</header>`}
 <div class="s-story e-content">
 ${renderBlocks(post.blocks, ctx)}
 </div>
-<footer class="s-col s-endnote">
+<footer class="s-col s-endnote"${post.hideFooter ? ' hidden' : ''}>
 <p><span class="p-author h-card">${site.avatar ? `<img class="u-photo" src="${esc(site.avatar)}" alt="">` : ''}<a class="p-name u-url" href="${esc(site.home || '/')}">${esc(author)}</a></span>${date ? ` · <time class="dt-published" datetime="${esc(post.date)}">${esc(date)}</time>` : ''}</p>
 ${url ? `<a class="u-url" href="${esc(url)}" hidden>Permalink</a>` : ''}
 </footer>

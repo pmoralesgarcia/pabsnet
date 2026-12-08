@@ -40,8 +40,11 @@ final class Fetch
         return $ips;
     }
 
-    /** Returns the decoded JSON. Throws a RuntimeException with a message meant for the editor. */
-    public static function json(string $url): mixed
+    /**
+     * Returns the decoded JSON. Throws a RuntimeException with a message meant for the editor.
+     * With $onlyHost set (when sending an API key), redirects to any other host are refused.
+     */
+    public static function json(string $url, array $headers = [], ?string $onlyHost = null): mixed
     {
         for ($hop = 0; $hop <= 3; $hop++) {
             $p = parse_url($url);
@@ -50,6 +53,9 @@ final class Fetch
             }
             if (isset($p['user']) || isset($p['pass'])) {
                 throw new \RuntimeException('Leave the username and password out of the address.');
+            }
+            if ($onlyHost !== null && strtolower($p['host']) !== $onlyHost) {
+                throw new \RuntimeException("That API redirected to another site, so Studio didn't send your key there.");
             }
             $port = (int) ($p['port'] ?? 443);
             $ips = self::resolve($p['host']);
@@ -67,7 +73,7 @@ final class Fetch
                 CURLOPT_TIMEOUT => 10,
                 CURLOPT_CONNECTTIMEOUT => 4,
                 CURLOPT_USERAGENT => 'lifeofpablo-Studio/1.0 (+https://interactives.lifeofpablo.com/)',
-                CURLOPT_HTTPHEADER => ['Accept: application/json'],
+                CURLOPT_HTTPHEADER => array_merge(['Accept: application/json'], $headers),
                 CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
                 CURLOPT_RESOLVE => ["$host:$port:$pin"],
                 CURLOPT_WRITEFUNCTION => function ($c, $chunk) use (&$body) {

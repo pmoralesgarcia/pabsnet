@@ -114,7 +114,7 @@ try {
                 fail('This post was changed in another tab or window.', 409, ['post' => $current]);
             }
             $post = $in;
-            foreach (['id', 'created', 'published'] as $k) {
+            foreach (['id', 'created', 'published', 'shareKeys'] as $k) {
                 $post[$k] = $current[$k] ?? null;
             }
             $post['rev'] = (int) $current['rev'] + 1;
@@ -146,6 +146,7 @@ try {
             if (!empty($post['published']['path'])) {
                 remove_published($post['published']['path'], $post['id']);
             }
+            @unlink(data_dir('published') . "/{$post['id']}.json");
             snapshot($post, true); // The revisions folder keeps a copy, in case.
             unlink(post_file($post['id']));
             reply(['ok' => true]);
@@ -195,17 +196,12 @@ try {
             if ($problem = path_problem($path, $post['id'])) {
                 fail($problem);
             }
-            $dir = WEB_ROOT . '/' . $path;
-            if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
-                fail("Can't create the folder $path. Check that PHP can write to the web root.", 500);
-            }
-            write_file_atomic("$dir/.studio-post", $post['id']);
-            write_file_atomic("$dir/index.html", $html);
+            write_published($post, $html);
             $old = $post['published']['path'] ?? null;
             if ($old && $old !== $path) {
                 remove_published($old, $post['id']);
             }
-            $post['published'] = ['path' => $path, 'at' => gmdate('c'), 'rev' => $post['rev']];
+            $post['published'] = ['path' => $path, 'at' => gmdate('c'), 'rev' => $post['rev'], 'visibility' => post_visibility($post)];
             write_json(post_file($post['id']), $post);
             snapshot($post, true);
             reply(['published' => $post['published']]);
@@ -216,22 +212,57 @@ try {
             if (!empty($post['published']['path'])) {
                 remove_published($post['published']['path'], $post['id']);
             }
+            @unlink(data_dir('published') . "/{$post['id']}.json");
             $post['published'] = null;
             write_json(post_file($post['id']), $post);
             reply(['ok' => true]);
         })(),
 
         'POST fetch_data' => (function () {
-            require_once __DIR__ . '/inc/Fetch.php';
             $url = trim((string) (body()['url'] ?? ''));
             if ($url === '' || strlen($url) > 2000) {
                 fail('Paste the address of a JSON API first.');
             }
             try {
-                reply(['data' => Studio\Fetch::json($url), 'at' => gmdate('c')]);
+                reply(['data' => fetch_live_data($url, (string) (body()['secret'] ?? '')), 'at' => gmdate('c')]);
             } catch (RuntimeException $e) {
                 fail($e->getMessage(), 422);
             }
+        })(),
+
+        // Private links for private stories: /path/?key=...
+        'POST share_key' => (function () {
+            $post = require_post();
+            $label = trim(mb_substr((string) (body()['label'] ?? ''), 0, 60)) ?: 'Private link';
+            $keys = $post['shareKeys'] ?? [];
+            if (count($keys) >= 50) {
+                fail('That story already has 50 private links. Remove some first.');
+            }
+            $keys[] = ['key' => rtrim(strtr(base64_encode(random_bytes(18)), '+/', '-_'), '='), 'label' => $label, 'created' => gmdate('c')];
+            $post['shareKeys'] = $keys;
+            write_json(post_file($post['id']), $post);
+            reply(['shareKeys' => $keys]);
+        })(),
+
+        'POST share_revoke' => (function () {
+            $post = require_post();
+            $key = (string) (body()['key'] ?? '');
+            $post['shareKeys'] = array_values(array_filter($post['shareKeys'] ?? [], fn($k) => !hash_equals((string) $k['key'], $key)));
+            write_json(post_file($post['id']), $post);
+            reply(['shareKeys' => $post['shareKeys']]);
+        })(),
+
+        // API keys for Live data. Values never leave the server.
+        'GET secrets' => reply(['secrets' => secrets_view()]),
+
+        'POST secret_add' => (function () {
+            $problem = secret_add(body());
+            $problem ? fail($problem, 422) : reply(['secrets' => secrets_view()]);
+        })(),
+
+        'POST secret_delete' => (function () {
+            secret_delete((string) (body()['id'] ?? ''));
+            reply(['secrets' => secrets_view()]);
         })(),
 
         'GET settings' => reply(settings_view()),

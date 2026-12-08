@@ -342,3 +342,33 @@ body.is-dragging .frame { box-shadow: 0 0 0 2px var(--accent), 0 18px 50px -24px
 .alt-row .field { margin: 0; }
 .alt-row input { width: 100%; }
 @media (max-width: 760px) { .alt-row { grid-template-columns: 64px minmax(0, 1fr); } .alt-row img { width: 64px; height: 48px; } }
+
+/* Visibility */
+.vis-choices { display: grid; gap: 6px; }
+.vis-choice { display: grid; gap: 2px; text-align: left; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; font: inherit; color: inherit; }
+.vis-choice strong { font-size: 13px; }
+.vis-choice span { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.vis-choice.is-on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+.field-help.warn { color: var(--warn); font-weight: 600; }
+.pill.vis { margin-left: 4px; background: #e8eefc; color: #2f4fa3; }
+
+/* Share */
+.share { display: grid; gap: 14px; }
+.share-vis { margin: 0; font-size: 13px; color: var(--muted); }
+.share-row { display: flex; gap: 6px; align-items: center; }
+.share-row input { flex: 1; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.share-row input[name=label] { background: #fff; font: inherit; }
+.share-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.share-keys { display: grid; gap: 12px; }
+.share-key { display: grid; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+@media (max-width: 760px) { .share-row { flex-wrap: wrap; } .share-row input { flex-basis: 100%; } }
+
+/* API keys */
+.secret-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.secret-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.secret-form { display: grid; gap: 8px; }
+.secret-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.secret-grid input, .secret-grid select { width: 100%; min-height: 34px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.secret-form .btn { justify-self: start; }
+@media (max-width: 560px) { .secret-grid { grid-template-columns: 1fr; } }
+.lib-warn { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: #fdf0dc; color: #6b4a12; font-size: 13px; line-height: 1.45; }

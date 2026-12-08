@@ -25,9 +25,26 @@ if (isset($_COOKIE['studio_sid'])) {
     session_write_close();
 }
 
-// Unknown addresses fall through to this page (see nginx), so answer them with a 404.
+// Unknown addresses fall through to this page (see nginx), so answer them with a 404,
+// unless a private story lives there and this reader may see it.
 $requested = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $missing = !in_array($requested, ['/', '/index.php'], true);
+if ($missing && ($private = private_page(trim($requested, '/')))) {
+    $post = load_post($private['id']);
+    $key = (string) ($_GET['key'] ?? '');
+    if ($post && ($signedIn || ($key !== '' && share_key_ok($post, $key)))) {
+        if (!str_ends_with($requested, '/')) {
+            header('Location: ' . $requested . '/' . (isset($_GET['key']) ? '?key=' . rawurlencode($key) : ''), true, 301);
+            exit;
+        }
+        // Never cached, never indexed, and the key in the address is never sent on to other sites.
+        header('Cache-Control: private, no-store');
+        header('X-Robots-Tag: noindex, nofollow');
+        header('Referrer-Policy: no-referrer');
+        readfile($private['file']);
+        exit;
+    }
+}
 if ($missing) {
     http_response_code(404);
 }

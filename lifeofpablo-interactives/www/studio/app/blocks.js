@@ -149,6 +149,7 @@ const F = {
   media: (key, label, kind = 'image', extra = {}) => ({ key, label, type: 'media', kind, ...extra }),
   list: (key, label, fields, extra = {}) => ({ key, label, type: 'list', fields, ...extra }),
   fetch: (key, label, extra = {}) => ({ key, label, type: 'fetch', ...extra }),
+  secret: (key, label, extra = {}) => ({ key, label, type: 'secret', ...extra }),
 };
 const WIDTHS = [['column', 'Text column'], ['wide', 'Wide'], ['full', 'Full bleed']];
 
@@ -337,10 +338,11 @@ ${p.height === 'full' ? '<span class="s-hero__cue" aria-hidden="true"></span>' :
   live: {
     label: 'Live data', group: 'Interactive', desc: 'Pull numbers or lists from an API',
     defaults: () => ({ url: '', path: '', show: 'list', template: '**{{name}}**', columns: '', limit: 10, label: '', prefix: '', suffix: '', decimals: 0,
-      catTitle: 'title', catBy: 'artist', catYear: 'year', catImage: 'image', catLink: '', catLinkLabel: 'More info', catNotes: 'notes', catFields: '', catNoun: 'items',
+      catTitle: 'title', catBy: 'artist', catYear: 'year', catImage: 'image', catLink: '', catLinkLabel: 'More info', catNotes: 'notes', catFields: '', catNoun: 'items', secret: '',
       title: '', note: '', refresh: 'publish', data: null, fetchedAt: '' }),
     fields: [
       F.text('url', 'API address', { placeholder: 'https://api.example.com/items.json', help: 'Any https:// address that returns JSON. Studio saves a copy of the data with the story.' }),
+      F.secret('secret', 'API key'),
       F.fetch('data', 'Data'),
       F.text('path', 'Where the data is', { placeholder: 'results or data.items.0.price', help: 'Leave empty if the whole answer is the list or the number.' }),
       F.select('show', 'Show it as', [['list', 'List'], ['table', 'Table'], ['number', 'Big number'], ['catalog', 'Catalog (covers, search, details)']]),
@@ -359,7 +361,8 @@ ${p.height === 'full' ? '<span class="s-hero__cue" aria-hidden="true"></span>' :
       F.select('refresh', 'Update the data', [['publish', 'When I publish'], ['visit', 'Every time someone opens the page']], { help: 'Every visit needs an API that allows browser requests (CORS). Visitors can see the address, so keep keys out of it.' }),
     ],
     render: (p, ctx) => {
-      const live = p.refresh === 'visit' && p.show !== 'catalog' && ctx.mode !== 'edit' && /^https:\/\//i.test(p.url || '');
+      // Blocks that use an API key only update on the server, so the key never reaches the page.
+      const live = p.refresh === 'visit' && !p.secret && p.show !== 'catalog' && ctx.mode !== 'edit' && /^https:\/\//i.test(p.url || '');
       const cfg = live ? ` data-live="${esc(JSON.stringify({ url: p.url, path: p.path, show: p.show, template: p.template, columns: p.columns, limit: p.limit, prefix: p.prefix, suffix: p.suffix, decimals: p.decimals, label: p.label }))}"` : '';
       const hasData = p.data !== null && p.data !== undefined;
       if (!hasData && !live && ctx.mode === 'publish') return '';

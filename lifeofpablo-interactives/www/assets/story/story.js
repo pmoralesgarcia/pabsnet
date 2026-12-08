@@ -237,7 +237,7 @@
   /* An "Edit in Studio" button, only for someone signed in to Studio. The studio_hint cookie means
      most visitors never trigger the check. */
   function editButton() {
-    if (editor || !/(^|;\s*)studio_hint=1/.test(document.cookie) || !window.fetch) return;
+    if (editor || doc.classList.contains('is-preview') || !/(^|;\s*)studio_hint=1/.test(document.cookie) || !window.fetch) return;
     fetch('/studio/whoami.php?path=' + encodeURIComponent(location.pathname), { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (me) {

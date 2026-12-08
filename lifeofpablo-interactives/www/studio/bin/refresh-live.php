@@ -16,7 +16,6 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 require dirname(__DIR__) . '/lib.php';
-require dirname(__DIR__) . '/inc/Fetch.php';
 @ini_set('memory_limit', '512M');
 
 $node = getenv('STUDIO_NODE') ?: 'node';
@@ -42,7 +41,7 @@ foreach (all_posts() as $summary) {
     foreach ($live as $i) {
         $props = &$post['blocks'][$i]['props'];
         try {
-            $data = Studio\Fetch::json($props['url']);
+            $data = fetch_live_data($props['url'], (string) ($props['secret'] ?? ''));
         } catch (RuntimeException $e) {
             echo "“{$title}”: kept the saved data for {$props['url']} ({$e->getMessage()})\n";
             unset($props);
@@ -75,12 +74,12 @@ foreach (all_posts() as $summary) {
         echo "“{$title}”: changed in Studio while refreshing; skipped.\n";
         continue;
     }
-    $dir = WEB_ROOT . '/' . $pub['path'];
+    $dir = publish_root(post_visibility($post) === 'private') . '/' . $pub['path'];
     if (!is_file("$dir/.studio-post") || trim((string) file_get_contents("$dir/.studio-post")) !== $post['id']) {
         echo "“{$title}”: its page isn't where Studio expects; skipped.\n";
         continue;
     }
-    write_file_atomic("$dir/index.html", $html);
+    write_published($post, $html);
     $post['rev'] = (int) $post['rev'] + 1;
     $post['published']['rev'] = $post['rev'];
     $post['published']['refreshed'] = gmdate('c');

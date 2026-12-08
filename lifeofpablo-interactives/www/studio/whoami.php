@@ -28,7 +28,7 @@ $out = ['authed' => true, 'studio' => 'studio/'];
 $path = trim((string) parse_url((string) ($_GET['path'] ?? ''), PHP_URL_PATH), '/');
 if ($path !== '' && preg_match('~^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*){0,3}$~', $path)) {
     $marker = WEB_ROOT . "/$path/.studio-post";
-    $id = is_file($marker) ? trim((string) file_get_contents($marker)) : '';
+    $id = is_file($marker) ? trim((string) file_get_contents($marker)) : (private_page($path)['id'] ?? '');
     if (valid_id($id) && load_post($id)) {
         $out['edit'] = "studio/#/edit/$id";
     }

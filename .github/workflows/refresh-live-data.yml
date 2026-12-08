@@ -1,10 +1,13 @@
 name: Refresh interactives live data
-# Refetches the Live data in published stories (like the Vinyls page) and rebuilds their pages.
+# Refetches the Live data in published stories (like the Vinyls page) and rebuilds their pages on the server.
 # Stories with unpublished changes are skipped. See lifeofpablo-interactives/www/studio/bin/refresh-live.php.
+#
+# Manual only: stories are edited on a Mac and pushed, and a page rebuilt on the server would stop the
+# deploy's git pull the next time that page changes in git. To run it nightly again, add:
+#   schedule:
+#     - cron: '17 10 * * *'
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 10 * * *' # Every day around 2–3am Pacific.
 jobs:
   Refresh:
     name: Refresh
