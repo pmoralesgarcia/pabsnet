@@ -26,6 +26,8 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 // returning verified mentions for a page in a jf2-ish JSON shape.
 // ---------------------------------------------------------------------
 if ($method === 'GET') {
+    // Public, read-only data: let pages on any site show their mentions (as webmention.io does).
+    header('Access-Control-Allow-Origin: *');
     $target = filter_input(INPUT_GET, 'target', FILTER_VALIDATE_URL);
     if (!$target) {
         header('Content-Type: application/json');
