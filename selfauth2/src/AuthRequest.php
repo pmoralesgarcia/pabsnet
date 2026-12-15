@@ -75,7 +75,7 @@ class AuthRequest
         $r = new self();
         $clientId = ClientId::canonicalize((string) ($q['client_id'] ?? ''));
         if ($clientId === null) {
-            $r->error = 'The client_id is not a valid URL. It must be an http(s) URL with a path, and no fragment, credentials or dot segments.';
+            $r->error = 'The client_id is not a valid URL. It must be an http(s) URL with no fragment, credentials or dot segments.';
             return $r;
         }
         $r->clientId = $clientId;

@@ -29,7 +29,7 @@ class ClientDiscovery
             $j = json_decode($res['body'], true, 5);
             if (is_array($j)) {
                 // Spec: client_id in the document must match.
-                if (isset($j['client_id']) && $j['client_id'] !== $clientId) {
+                if (isset($j['client_id']) && (!is_string($j['client_id']) || ClientId::canonicalize($j['client_id']) !== $clientId)) {
                     return $empty;
                 }
                 $out['name'] = self::str($j['client_name'] ?? null, 100);

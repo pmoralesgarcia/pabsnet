@@ -10,7 +10,8 @@ class ClientId
 {
     /**
      * Returns the canonical client_id, or null when it is not a valid one.
-     * Rules: http/https, path present, no dot segments, no fragment, no
+     * A missing path becomes "/", as the IndieAuth spec's URL canonicalisation
+     * section asks. Rules: http/https, no dot segments, no fragment, no
      * credentials, host is a domain name or a loopback IP (127.0.0.1 / [::1]).
      */
     public static function canonicalize(string $url): ?string
@@ -36,7 +37,7 @@ class ClientId
         }
         $path = $p['path'] ?? '';
         if ($path === '') {
-            return null;
+            $path = '/'; // "https://app.example" and "https://app.example/" are the same URL
         }
         foreach (explode('/', $path) as $seg) {
             if ($seg === '.' || $seg === '..') {

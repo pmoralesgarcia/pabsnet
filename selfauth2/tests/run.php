@@ -13,7 +13,9 @@ function t(string $name, bool $ok): void { global $fail, $n; $n++; if (!$ok) { $
 
 // client_id rules
 foreach (['https://app.example/', 'https://app.example/a/b?x=1', 'http://127.0.0.1:8080/', 'http://[::1]/x', 'HTTPS://App.Example:443/'] as $u) t("valid $u", ClientId::canonicalize($u) !== null);
-foreach (['https://app.example', 'https://app.example/#f', 'https://u:p@app.example/', 'https://app.example/a/../b', 'https://app.example/./', 'ftp://app.example/', 'https://10.0.0.1/', 'https://[fe80::1]/', 'javascript:alert(1)', "https://app.example/ a", ''] as $u) t("invalid $u", ClientId::canonicalize($u) === null);
+foreach (['https://app.example#f', 'https://app.example/#f', 'https://u:p@app.example/', 'https://app.example/a/../b', 'https://app.example/./', 'ftp://app.example/', 'https://10.0.0.1/', 'https://[fe80::1]/', 'javascript:alert(1)', "https://app.example/ a", ''] as $u) t("invalid $u", ClientId::canonicalize($u) === null);
+t('missing path becomes /', ClientId::canonicalize('https://app.example') === 'https://app.example/');
+t('missing path keeps port and query', ClientId::canonicalize('https://app.example:8443?x=1') === 'https://app.example:8443/?x=1');
 t('canonical lowercases host and drops default port', ClientId::canonicalize('HTTPS://App.Example:443/x') === 'https://app.example/x');
 
 // redirect_uri
