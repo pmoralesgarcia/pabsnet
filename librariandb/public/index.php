@@ -8,7 +8,11 @@ require __DIR__ . '/../src/app.php';
 require __DIR__ . '/../src/Jwt.php';
 require __DIR__ . '/../src/Oidc.php';
 require __DIR__ . '/../src/Sheets.php';
+require __DIR__ . '/../src/Query.php';
+require __DIR__ . '/../src/Export.php';
+require __DIR__ . '/../src/users.php';
 require __DIR__ . '/../src/views.php';
+require __DIR__ . '/../src/pages.php';
 
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
@@ -34,6 +38,7 @@ try {
                 flash('Too many attempts. Try again in a few minutes.');
             } elseif (check_password((string) ($_POST['password'] ?? ''))) {
                 sign_in('password');
+                record_sign_in('password', 'password');
                 redirect(url());
             } else {
                 throttle(true);
@@ -52,7 +57,9 @@ try {
     }
     if ($path === '/oidc' && oidc_enabled()) {
         try {
-            sign_in(Oidc::finish($_GET));
+            $profile = Oidc::finish($_GET);
+            sign_in($profile['who']);
+            record_sign_in($profile['who'], 'oidc', $profile);
             redirect(url());
         } catch (\RuntimeException $e) {
             error_log('librariandb oidc: ' . $e->getMessage());
@@ -77,8 +84,51 @@ try {
         home_page($cols);
         exit;
     }
+    if ($path === '/search') {
+        global_search_page(trim((string) ($_GET['q'] ?? '')));
+        exit;
+    }
+    if ($path === '/me') {
+        if ($post) {
+            $prefs = [];
+            foreach (PREF_CHOICES as $k => $choices) {
+                if (in_array($_POST[$k] ?? '', $choices, true)) {
+                    $prefs[$k] = $_POST[$k];
+                }
+            }
+            save_prefs($prefs);
+            flash('Preferences saved.');
+            redirect(url('me'));
+        }
+        profile_page();
+        exit;
+    }
+    if (str_starts_with($path, '/admin')) {
+        require_admin();
+        if ($path === '/admin/reload' && $post) {
+            Sheets::collections(true);
+            foreach (Sheets::collections() as $c) {
+                Sheets::forget($c);
+            }
+            flash('Every sheet will be read again from Google.');
+            redirect(url('admin'));
+        }
+        if ($path === '/admin/export') {
+            $tables = [];
+            foreach ($cols as $c) {
+                $d = Sheets::load($c);
+                $tables[] = export_table($d, $d['rows'], true);
+            }
+            $format = (string) ($_GET['format'] ?? 'xlsx');
+            Export::send(isset(Export::FORMATS[$format]) ? $format : 'xlsx', config()['title'], $tables);
+        }
+        if ($path === '/admin') {
+            admin_page();
+            exit;
+        }
+    }
 
-    if (!preg_match('#^/c/([a-z0-9-]+)(?:/(new|refresh|\d+)(?:/(edit))?)?$#', $path, $m) || !isset($cols[$m[1]])) {
+    if (!preg_match('#^/c/([a-z0-9-]+)(?:/(new|refresh|settings|advanced|report|export|print|\d+)(?:/(edit))?)?$#', $path, $m) || !isset($cols[$m[1]])) {
         http_response_code(404);
         message_page('Not found', 'There is nothing here.');
         exit;
@@ -88,12 +138,39 @@ try {
     $edit = ($m[3] ?? '') === 'edit';
 
     if ($sub === 'refresh' && $post) {
+        Sheets::collections(true); // also picks up new or renamed tabs
         Sheets::load($col, true);
         flash('Reloaded from Google Sheets.');
         redirect(url('c/' . $col['slug']));
     }
 
     $data = Sheets::load($col);
+
+    if ($sub === 'advanced') {
+        advanced_page($col, $data);
+        exit;
+    }
+    if ($sub === 'report') {
+        report_page($col, $data, $_GET);
+        exit;
+    }
+    if ($sub === 'print') {
+        list_page($col, $data, $_GET, true);
+        exit;
+    }
+    if ($sub === 'export') {
+        $format = (string) ($_GET['format'] ?? 'csv');
+        $r = Query::run($data, $_GET);
+        Export::send(isset(Export::FORMATS[$format]) ? $format : 'csv', $data['title'], [export_table($data, $r['rows'], ($_GET['cols'] ?? '') === 'all')]);
+    }
+    if ($sub === 'settings') {
+        require_admin();
+        if ($post) {
+            save_settings($col, $data);
+        }
+        settings_page($col, $data);
+        exit;
+    }
 
     if ($sub === 'new' || $edit) {
         if (!config()['allow_edit']) {
@@ -121,7 +198,7 @@ try {
             message_page('Not found', 'That row is not in the sheet any more.');
             exit;
         }
-        item_page($col, $data, $row);
+        item_page($col, $data, $row, $_GET);
         exit;
     }
 
@@ -152,12 +229,27 @@ function save_item(array $col, array $data, ?int $row): never
         flash('Fill in at least one field.');
         redirect(url('c/' . $col['slug'] . '/new'));
     }
+    $changes = [];
+    foreach ($header as $i => $name) {
+        $old = (string) ($current[$i] ?? '');
+        if (trim($name) !== '' && $old !== $cells[$i]) {
+            $changes[trim($name)] = [$old, $cells[$i]];
+        }
+    }
+    $titleCol = $data['schema']['title'];
+    $title = (string) ($cells[$titleCol] ?? '');
     if ($row === null) {
         Sheets::append($col, $data['tab'], $data['header_row'], $cells);
+        log_activity($col, 'add', 0, $title, $changes);
         flash('Added.');
         redirect(url('c/' . $col['slug']));
     }
+    if (!$changes) {
+        flash('Nothing changed.');
+        redirect(url('c/' . $col['slug'] . '/' . $row));
+    }
     Sheets::update($col, $data['tab'], $row, $cells);
+    log_activity($col, 'edit', $row, $title, $changes);
     flash('Saved.');
     redirect(url('c/' . $col['slug'] . '/' . $row));
 }
@@ -173,4 +265,33 @@ function rtrim_cells(array $row): array
         array_pop($row);
     }
     return array_map('strval', $row);
+}
+
+/** Saves the Settings form. Blank choices fall back to LIBRARIAN_LAYOUT and automatic detection. */
+function save_settings(array $col, array $data): never
+{
+    if (isset($_POST['reset'])) {
+        save_collection_settings($col, null);
+        Sheets::forget($col);
+        flash('Settings reset to the defaults.');
+        redirect(url('c/' . $col['slug']));
+    }
+    $names = array_values(array_filter(array_map('trim', $data['header']), fn ($h) => $h !== ''));
+    $pick = fn (string $key) => array_values(array_intersect($names, array_map('strval', (array) ($_POST[$key] ?? []))));
+    $values = [];
+    foreach (LAYOUT_CHOICES as $prop => $choices) {
+        if (in_array($_POST[$prop] ?? '', $choices, true)) {
+            $values[$prop] = $_POST[$prop];
+        }
+    }
+    if (($_POST['facet_mode'] ?? 'auto') === 'manual') {
+        $values['facets'] = $pick('facets');
+    }
+    if ($hidden = $pick('hidden')) {
+        $values['hidden'] = $hidden;
+    }
+    save_collection_settings($col, $values ?: null);
+    Sheets::forget($col); // filters and hidden columns are worked out when the sheet loads
+    flash('Settings saved.');
+    redirect(url('c/' . $col['slug']));
 }

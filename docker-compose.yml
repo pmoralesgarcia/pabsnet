@@ -505,6 +505,8 @@ services:
       - LIBRARIAN_CACHE_SECONDS=300
       - LIBRARIAN_ALLOW_EDIT=true
       - LIBRARIAN_OPENLIBRARY_COVERS=true
+      # Per tab: grid|table, portrait|square|wide, small|large, contain. See librariandb/README.md.
+      - LIBRARIAN_LAYOUT=vinyls=square, cds=square
       - LIBRARIAN_OIDC_ISSUER=https://idm.lifeofpablo.com/oauth2/openid/librariandb
       - LIBRARIAN_OIDC_CLIENT_ID=librariandb
       - LIBRARIAN_OIDC_LABEL=Sign in with Kanidm

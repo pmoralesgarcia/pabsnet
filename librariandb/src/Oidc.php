@@ -39,8 +39,8 @@ final class Oidc
         ]);
     }
 
-    /** @return string Who signed in (their email, or their subject id). */
-    public static function finish(array $query): string
+    /** @return array{who:string,name:?string,email:?string,picture:?string} Who signed in (email, or subject id) */
+    public static function finish(array $query): array
     {
         $pending = $_SESSION['oidc'] ?? null;
         unset($_SESSION['oidc']);
@@ -79,7 +79,12 @@ final class Oidc
         if (!$ok) {
             throw new \RuntimeException('The ID token did not check out.');
         }
-        return self::authorize($claims);
+        return [
+            'who' => self::authorize($claims),
+            'name' => $claims['name'] ?? $claims['preferred_username'] ?? null,
+            'email' => $claims['email'] ?? null,
+            'picture' => $claims['picture'] ?? null,
+        ];
     }
 
     private static function authorize(array $claims): string

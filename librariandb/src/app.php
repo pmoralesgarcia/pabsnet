@@ -10,7 +10,12 @@ namespace Librarian;
 function env(string $name, string $default = ''): string
 {
     $v = getenv('LIBRARIAN_' . $name);
-    return $v === false || trim($v) === '' ? $default : trim($v);
+    $v = $v === false ? '' : trim($v);
+    // A quoted value in docker-compose's list form ("- X=\"a\"") keeps its quotes; drop one matching pair.
+    if (strlen($v) >= 2 && ($v[0] === '"' || $v[0] === "'") && $v[-1] === $v[0]) {
+        $v = trim(substr($v, 1, -1));
+    }
+    return $v === '' ? $default : $v;
 }
 
 function env_list(string $name): array
@@ -47,6 +52,88 @@ function config(): array
         'oidc_allowed_subjects' => env_list('OIDC_ALLOWED_SUBJECTS'),
         'oidc_label' => env('OIDC_LABEL', 'Sign in with SSO'),
     ];
+}
+
+const LAYOUT_CHOICES = [
+    'view' => ['grid', 'table'],
+    'shape' => ['portrait', 'square', 'wide'],
+    'size' => ['small', 'medium', 'large'],
+    'fit' => ['cover', 'contain'],
+];
+
+/**
+ * LIBRARIAN_LAYOUT: default display per collection, e.g. "vinyls=square; cds=square small; *=grid".
+ * Rules are separated by ";" or ","; each is a tab name, a collection label or "*" for all,
+ * "=", then words in any order (see LAYOUT_CHOICES). Words after a comma with no "=" belong
+ * to the rule before them, so "vinyls=square, large" works too.
+ * The Settings page overrides these per collection.
+ */
+function layout_rules(): array
+{
+    static $rules = null;
+    if ($rules !== null) {
+        return $rules;
+    }
+    $rules = [];
+    foreach (preg_split('/[;,\n]+/', env('LAYOUT')) ?: [] as $chunk) {
+        if (str_contains($chunk, '=')) {
+            [$key, $chunk] = explode('=', $chunk, 2);
+            $rules[] = [mb_strtolower(trim($key)), []];
+        }
+        if ($rules) {
+            $last = array_key_last($rules);
+            $rules[$last][1] = array_merge($rules[$last][1], preg_split('/\s+/', strtolower(trim($chunk)), -1, PREG_SPLIT_NO_EMPTY));
+        }
+    }
+    return $rules;
+}
+
+function layout_for(array $col): array
+{
+    $layout = ['view' => null, 'shape' => 'portrait', 'size' => 'medium', 'fit' => 'cover'];
+    $names = array_map('mb_strtolower', array_filter([$col['slug'], $col['label'], $col['tab'] ?? null, $col['group']]));
+    foreach (layout_rules() as [$key, $words]) {
+        if ($key !== '*' && !in_array($key, $names, true)) {
+            continue;
+        }
+        foreach ($words as $w) {
+            foreach (LAYOUT_CHOICES as $prop => $choices) {
+                if (in_array($w, $choices, true)) {
+                    $layout[$prop] = $w;
+                }
+            }
+        }
+    }
+    foreach (LAYOUT_CHOICES as $prop => $choices) {
+        $v = collection_settings($col)[$prop] ?? null;
+        if (in_array($v, $choices, true)) {
+            $layout[$prop] = $v;
+        }
+    }
+    return $layout;
+}
+
+/** Settings saved from the Settings page, in the data volume (settings.json), keyed by collection. */
+function settings(): array
+{
+    static $s = null;
+    return $s ??= read_json(data_dir() . '/settings.json') ?? ['collections' => []];
+}
+
+function collection_settings(array $col): array
+{
+    return settings()['collections'][$col['slug']] ?? [];
+}
+
+function save_collection_settings(array $col, ?array $values): void
+{
+    $all = read_json(data_dir() . '/settings.json') ?? ['collections' => []];
+    if ($values === null) {
+        unset($all['collections'][$col['slug']]);
+    } else {
+        $all['collections'][$col['slug']] = $values;
+    }
+    write_json(data_dir() . '/settings.json', $all);
 }
 
 function password_enabled(): bool
