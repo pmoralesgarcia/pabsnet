@@ -492,6 +492,43 @@ services:
     networks:
       - app_network
 
+  # LibrarianDB: a private catalog backed by Google Sheets (see librariandb/README.md).
+  # Secrets come from 1Password (item "librariandb") through the .env that docker.yml writes.
+  librariandb:
+    build: ./librariandb
+    container_name: librariandb
+    restart: unless-stopped
+    environment:
+      - LIBRARIAN_URL=https://library.lifeofpablo.com/
+      - LIBRARIAN_TITLE=Pablo's Library
+      - LIBRARIAN_TRUST_PROXY=true
+      - LIBRARIAN_CACHE_SECONDS=300
+      - LIBRARIAN_ALLOW_EDIT=true
+      - LIBRARIAN_OPENLIBRARY_COVERS=true
+      - LIBRARIAN_OIDC_ISSUER=https://idm.lifeofpablo.com/oauth2/openid/librariandb
+      - LIBRARIAN_OIDC_CLIENT_ID=librariandb
+      - LIBRARIAN_OIDC_LABEL=Sign in with Kanidm
+      - LIBRARIAN_SHEETS=${LIBRARIAN_SHEETS}
+      - LIBRARIAN_GOOGLE_CREDENTIALS=${LIBRARIAN_GOOGLE_CREDENTIALS}
+      - LIBRARIAN_PASSWORD_HASH=${LIBRARIAN_PASSWORD_HASH}
+      - LIBRARIAN_OIDC_CLIENT_SECRET=${LIBRARIAN_OIDC_CLIENT_SECRET}
+      - LIBRARIAN_OIDC_ALLOWED_EMAILS=${LIBRARIAN_OIDC_ALLOWED_EMAILS}
+      - TZ=America/Los_Angeles
+    # Optional extras kept only on the server (any LIBRARIAN_* not set above).
+    env_file:
+      - path: ./librariandb/.env
+        required: false
+    volumes:
+      - librariandb_data:/app/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.librariandb.rule=Host(`library.lifeofpablo.com`)"
+      - "traefik.http.routers.librariandb.entrypoints=websecure"
+      - "traefik.http.routers.librariandb.tls.certresolver=myresolver"
+      - "traefik.http.services.librariandb.loadbalancer.server.port=80"
+    networks:
+      - app_network
+
 volumes:
   mariadb:
   miniflux-db:
@@ -501,6 +538,7 @@ volumes:
   n8n_storage:
   selfauth_data2:
   login_data:
+  librariandb_data:
 
 networks:
   app_network:

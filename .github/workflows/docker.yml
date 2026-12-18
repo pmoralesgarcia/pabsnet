@@ -18,6 +18,8 @@ on:
       - 'lifeofpablo-interactives/Dockerfile'
       - 'lifeofpablo-interactives/start.sh'
       - 'lifeofpablo-interactives/nginx/**'
+      - 'librariandb/**'
+      - '!librariandb/**/*.md'
 jobs:
   Build:
     name: Build
@@ -85,6 +87,11 @@ jobs:
           STUDIO_OIDC_ALLOWED_EMAILS: op://pablo/interactives-studio/STUDIO_OIDC_ALLOWED_EMAILS
           STUDIO_S3_KEY_ID: op://pablo/interactives-studio/STUDIO_S3_KEY_ID
           STUDIO_S3_SECRET: op://pablo/interactives-studio/STUDIO_S3_SECRET
+          LIBRARIAN_SHEETS: op://pablo/librariandb/LIBRARIAN_SHEETS
+          LIBRARIAN_GOOGLE_CREDENTIALS: op://pablo/librariandb/LIBRARIAN_GOOGLE_CREDENTIALS
+          LIBRARIAN_PASSWORD_HASH: op://pablo/librariandb/LIBRARIAN_PASSWORD_HASH
+          LIBRARIAN_OIDC_CLIENT_SECRET: op://pablo/librariandb/LIBRARIAN_OIDC_CLIENT_SECRET
+          LIBRARIAN_OIDC_ALLOWED_EMAILS: op://pablo/librariandb/LIBRARIAN_OIDC_ALLOWED_EMAILS
 
       - name: executing remote ssh commands using password
         uses: appleboy/ssh-action@v1.0.0
@@ -148,6 +155,12 @@ jobs:
             STUDIO_OIDC_ALLOWED_EMAILS="${{ steps.op-load-secret.outputs.STUDIO_OIDC_ALLOWED_EMAILS }}"
             STUDIO_S3_KEY_ID="${{ steps.op-load-secret.outputs.STUDIO_S3_KEY_ID }}"
             STUDIO_S3_SECRET="${{ steps.op-load-secret.outputs.STUDIO_S3_SECRET }}"
+            # Single quotes: compose reads these literally, so the $ signs in a bcrypt hash survive.
+            LIBRARIAN_SHEETS='${{ steps.op-load-secret.outputs.LIBRARIAN_SHEETS }}'
+            LIBRARIAN_GOOGLE_CREDENTIALS='${{ steps.op-load-secret.outputs.LIBRARIAN_GOOGLE_CREDENTIALS }}'
+            LIBRARIAN_PASSWORD_HASH='${{ steps.op-load-secret.outputs.LIBRARIAN_PASSWORD_HASH }}'
+            LIBRARIAN_OIDC_CLIENT_SECRET='${{ steps.op-load-secret.outputs.LIBRARIAN_OIDC_CLIENT_SECRET }}'
+            LIBRARIAN_OIDC_ALLOWED_EMAILS='${{ steps.op-load-secret.outputs.LIBRARIAN_OIDC_ALLOWED_EMAILS }}'
             EOF
 
             # Build first: a failed build stops here and leaves the running stack up.
