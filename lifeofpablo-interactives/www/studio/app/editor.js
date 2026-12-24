@@ -1523,7 +1523,7 @@ async function bulkAdd(f, items, change) {
       const added = [];
       for (const [n, file] of files.entries()) {
         const m = await api.upload(file, (p) => { t.el.textContent = `Uploading ${n + 1} of ${files.length}… ${Math.round(p * 100)}%`; });
-        added.push({ ...Object.fromEntries(f.fields.map((sf) => [sf.key, ''])), [mediaKey]: m.url });
+        added.push({ ...Object.fromEntries(f.fields.map((sf) => [sf.key, ''])), [mediaKey]: m.url, ...(m.w && m.h ? { w: m.w, h: m.h } : {}) });
       }
       // A list with no photos yet is still the starter placeholder, so replace it.
       const keep = items.some((it) => it[mediaKey]) ? clone(items) : [];

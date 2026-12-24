@@ -209,6 +209,8 @@ Published pages link to `assets/story/`, so style fixes there reach every story 
 - Story tab → Look: **Show the site menu** and **Show the footer** can be turned off per story. A hidden footer stays in the page (invisible), so IndieWeb readers still see the author and date.
 - New story offers ten starters: Blank page, Personal essay, Photo story, Trip log, Letter (starts without the menu), Year in review, Data story, Then and now, Places guide and Collection (a searchable shelf from an API, like Vinyls). Add your own in `TEMPLATES` in `app/editor.js`.
 
+- Gallery → Layout: **Rows** shows whole photos of any shape in rows that fill the width; **Even grid** is the original layout. **Open photos full screen when clicked** (Gallery and Photo blocks) adds a viewer with arrow keys and swipe that moves through every such photo in the story.
+
 ## Writing tips
 
 - Begin with a Cover, then a short paragraph or two. Let the reader settle in before the interactive parts.

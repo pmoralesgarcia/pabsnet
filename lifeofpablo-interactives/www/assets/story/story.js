@@ -158,6 +158,94 @@
     });
   }
 
+  /* Photo storage sometimes answers "busy, try again" (503). Ask again up to three times instead of leaving a gap. */
+  var tries = new WeakMap();
+  function retryPhoto(img) {
+    var n = tries.get(img) || 0;
+    if (n > 2) return;
+    tries.set(img, n + 1);
+    setTimeout(function () { if (img.srcset) img.srcset = img.srcset; img.src = img.src; }, [800, 2500, 6000][n]);
+  }
+  document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG' && e.target.src) retryPhoto(e.target); }, true);
+  [].forEach.call(document.images, function (img) { if (img.complete && img.currentSrc && !img.naturalWidth) retryPhoto(img); });
+
+  /* Photo rows need each photo's shape. The page knows most of them; measure the rest as they load. */
+  function photoRows(root) {
+    root.querySelectorAll('.s-gallery--rows figure > a > img, .s-gallery--rows figure > img').forEach(function (img) {
+      if (!once(img)) return;
+      var fit = function () {
+        var fig = img.closest('figure'), r = img.naturalWidth / img.naturalHeight;
+        if (r && Math.abs(r - parseFloat(fig.style.getPropertyValue('--r'))) > .02) fig.style.setProperty('--r', r.toFixed(3));
+      };
+      if (img.complete) fit(); else img.addEventListener('load', fit, { once: true });
+    });
+  }
+
+  /* Full-screen photos: every link marked data-zoom, in page order. Arrow keys, swipe, Escape and Back all work. */
+  var box;
+  function zoomPhotos() {
+    if (editor || box || !document.querySelector('a[data-zoom]') || !window.HTMLDialogElement) return;
+    box = document.createElement('dialog');
+    box.className = 's-box';
+    box.setAttribute('aria-label', 'Photo');
+    box.innerHTML = '<img class="s-box__img" alt=""><p class="s-box__count" aria-live="polite"></p><a class="s-box__full" target="_blank" rel="noopener">Full size ↗</a>'
+      + '<button type="button" class="s-box__close" aria-label="Close">×</button><button type="button" class="s-box__prev" aria-label="Previous photo">‹</button><button type="button" class="s-box__next" aria-label="Next photo">›</button>';
+    document.body.appendChild(box);
+    var part = function (n) { return box.querySelector('.s-box__' + n); };
+    var links = [], at = 0, x0 = null;
+    var show = function (n) {
+      at = (n + links.length) % links.length;
+      var a = links[at], thumb = a.querySelector('img'), img = part('img').cloneNode(false);
+      img.removeAttribute('src'); img.removeAttribute('srcset');
+      img.sizes = '100vw';
+      if (thumb.srcset) img.srcset = thumb.srcset;
+      img.src = a.href; img.alt = thumb.alt;
+      img.style.backgroundImage = 'url("' + (thumb.currentSrc || a.href) + '")'; // The small copy shows until the big one arrives.
+      img.width = thumb.naturalWidth || 3; img.height = thumb.naturalHeight || 2;
+      part('img').replaceWith(img);
+      part('count').textContent = (at + 1) + ' of ' + links.length;
+      part('full').hidden = !a.dataset.full;
+      if (a.dataset.full) part('full').href = a.dataset.full;
+      [1, -1].forEach(function (d) {
+        var next = links[(at + d + links.length) % links.length], pre = new Image();
+        pre.sizes = '100vw'; if (next.querySelector('img').srcset) pre.srcset = next.querySelector('img').srcset; pre.src = next.href;
+      });
+    };
+    var close = function () { if (history.state && history.state.photo) history.back(); else box.close(); };
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[data-zoom]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      links = [].slice.call(document.querySelectorAll('a[data-zoom]'));
+      box.classList.toggle('is-single', links.length < 2);
+      show(links.indexOf(a));
+      box.showModal();
+      doc.classList.add('s-box-open');
+      history.pushState({ photo: true }, '');
+    });
+    window.addEventListener('popstate', function () { if (box.open) box.close(); });
+    box.addEventListener('close', function () {
+      doc.classList.remove('s-box-open');
+      if (links[at]) { links[at].scrollIntoView({ block: 'nearest' }); links[at].focus({ preventScroll: true }); }
+    });
+    box.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') show(at + 1);
+      if (e.key === 'ArrowLeft') show(at - 1);
+    });
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('.s-box__next')) show(at + 1);
+      else if (e.target.closest('.s-box__prev')) show(at - 1);
+      else if (e.target === box || e.target.closest('.s-box__close')) close();
+    });
+    box.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var d = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(d) > 45 && !(window.visualViewport && visualViewport.scale > 1.05)) show(at + (d < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+
   /* Catalog (a Live data style): search, sort, and a detail card for each item at #item-… */
   function catalogs(root) {
     root.querySelectorAll('[data-catalog]').forEach(function (cat) {
@@ -307,7 +395,7 @@
   var Story = window.Story = {
     init: function (root) {
       root = root || document;
-      reveal(root); scrolly(root); compare(root); maps(root); live(root); catalogs(root);
+      reveal(root); scrolly(root); compare(root); maps(root); live(root); catalogs(root); photoRows(root); zoomPhotos();
     },
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { Story.init(); editButton(); mentions(); });

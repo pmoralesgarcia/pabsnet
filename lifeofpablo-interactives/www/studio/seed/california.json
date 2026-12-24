@@ -25,9 +25,9 @@
         "title": "California",
         "subtitle": "The place I call home.",
         "byline": "Pablo Morales",
-        "image": "https://photos.lifeofpablo.com/north-table-mountain-ecological-reserve/DSC_0740%202.png",
+        "image": "https://static.lifeofpablo.com/interactives/california-northern-mountain-5ba27cf8-w2400.jpg",
         "video": "",
-        "overlay": 0.45,
+        "overlay": 0.35,
         "height": "full",
         "align": "center"
       },
@@ -43,7 +43,7 @@
       "id": "b7lrfeieb",
       "type": "text",
       "props": {
-        "body": "California is the place where I call home.\n\nIt's been three years since I left Nebraska. Nebraska was the state that saw me grow up. My new home is now living in California.\n\nI've made new friends.\n\nI'm more comfortable with myself as a person.\nFor the longest time, I was never comfortable with who I was. I lost direction.\n\nfind the person I've always wanted to become. For many years, I lost control of who I was. All that ambition, all those goals were pushed back. Truly, I want to learn how I can become more expressive with myself. I want to reconnect with myself. Blogging is only one piece of putting me back together.\n\nApart from that, the roman minuscule has been our way of writing for hundreds of years. What followed were merely fashionable variations, here and there even deformations, of the noble basic form, but no improvement whatever. The punches of Claude Garamond, cut around 1530 in Paris, are simply unsurpassed in their clarity, readability and beauty. Garamond appeared on the scene at a time when the occidental book, as an object, cast off its medieval ponderousness and took up the form which today is still the best: the slender and upright rectangular body, comprising folded sheets stitched or sewn at the back, in a cover whose protruding edges protect the trimmed pages.",
+        "body": "California is the place where I call home.\n\nIt's been three years since I left Nebraska. Nebraska was the state that saw me grow up. My new home is now living in California.\n\nI've made new friends.\n\nI'm more comfortable with myself as a person.\nFor the longest time, I was never comfortable with who I was. I lost direction.\n\nfind the person I've always wanted to become. For many years, I lost control of who I was. All that ambition, all those goals were pushed back. Truly, I want to learn how I can become more expressive with myself. I want to reconnect with myself. Blogging is only one piece of putting me back together.",
         "size": "large",
         "dropcap": false
       },
@@ -65,5 +65,5 @@
     "at": "2026-12-04T16:03:02+00:00",
     "rev": 1
   },
-  "thumb": "https://photos.lifeofpablo.com/north-table-mountain-ecological-reserve/DSC_0740%202.png"
+  "thumb": "https://static.lifeofpablo.com/interactives/california-northern-mountain-5ba27cf8-w2400.jpg"
 }

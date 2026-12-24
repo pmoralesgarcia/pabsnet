@@ -38,6 +38,15 @@ if (!$names) {
     exit(0);
 }
 
+/** True when the file is already being served from the bucket at the same size. */
+function already_in_bucket(string $name, int $size): bool
+{
+    $c = curl_init(media_url_for($name));
+    curl_setopt_array($c, [CURLOPT_NOBODY => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
+    curl_exec($c);
+    return (int) curl_getinfo($c, CURLINFO_HTTP_CODE) === 200 && (int) curl_getinfo($c, CURLINFO_CONTENT_LENGTH_DOWNLOAD) === $size;
+}
+
 // 1. Upload everything. Stop before changing any story if one fails.
 $finfo = new finfo(FILEINFO_MIME_TYPE);
 $map = [];
@@ -45,9 +54,13 @@ $library = [];
 foreach ($names as $name) {
     $path = media_dir() . "/$name";
     $mime = $finfo->file($path) ?: 'application/octet-stream';
-    echo "Uploading $name …\n";
     try {
-        s3_client()->putFile(s3_key($name), $path, $mime);
+        if (already_in_bucket($name, (int) filesize($path))) {
+            echo "Already there: $name\n"; // From an earlier run that stopped partway.
+        } else {
+            echo "Uploading $name …\n";
+            s3_client()->putFile(s3_key($name), $path, $mime);
+        }
     } catch (RuntimeException $e) {
         fwrite(STDERR, "Stopped: $name didn't upload ({$e->getMessage()}). Nothing local was changed or deleted.\n");
         exit(1);

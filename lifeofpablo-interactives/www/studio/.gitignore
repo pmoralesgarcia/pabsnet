@@ -1,0 +1,4 @@
+# Studio secrets and content
+config.php
+data/*
+!data/.htaccess

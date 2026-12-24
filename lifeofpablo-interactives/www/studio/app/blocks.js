@@ -58,6 +58,15 @@ const img = (src, alt, ctx, cls = '', extra = '', sizes = WIDE) => {
   // Empty slots only show while editing; published pages leave them out.
   return ctx.mode === 'publish' ? '' : `<div class="s-placeholder${cls ? ' ' + cls : ''}">Add an image</div>`;
 };
+/** Wraps a photo in a link that story.js opens full screen (without JavaScript it just opens the photo). */
+const zoomable = (on, src, ctx, html, it = {}) => {
+  const url = mediaUrl(src, ctx.base);
+  if (!on || !url || ctx.mode === 'edit') return html;
+  const full = mediaUrl(it.full, ctx.base);
+  return `<a class="s-zoom" href="${esc(url)}" data-zoom${full ? ` data-full="${esc(full)}"` : ''}>${html}</a>`;
+};
+/** A photo's shape (width / height), when known; story.js measures the rest as they load. */
+const shape = (it) => (num(it.w) > 0 && num(it.h) > 0 ? Math.round((it.w / it.h) * 1000) / 1000 : 1.5);
 const caption = (p) => (p.caption || p.credit ? `<figcaption>${p.caption ? inline(esc(p.caption)) : ''}${p.credit ? ` <span class="s-credit">${esc(p.credit)}</span>` : ''}</figcaption>` : '');
 const widthCls = (w) => ({ column: 's-col', wide: 's-wide', full: 's-full' }[w] || 's-col');
 
@@ -235,16 +244,21 @@ ${p.height === 'full' ? '<span class="s-hero__cue" aria-hidden="true"></span>' :
 
   image: {
     label: 'Photo', group: 'Media', desc: 'One photo with a caption',
-    defaults: () => ({ src: '', alt: '', caption: '', credit: '', width: 'wide' }),
-    fields: [F.media('src', 'Photo'), F.text('alt', 'Alt text', { help: 'Describe the photo for people who can\'t see it.' }), F.text('caption', 'Caption'), F.text('credit', 'Credit'), F.select('width', 'Width', WIDTHS)],
-    render: (p, ctx) => `<figure class="${widthCls(p.width)} s-figure">${img(p.src, p.alt, ctx)}${caption(p)}</figure>`,
+    defaults: () => ({ src: '', alt: '', caption: '', credit: '', width: 'wide', zoom: false }),
+    fields: [F.media('src', 'Photo'), F.text('alt', 'Alt text', { help: 'Describe the photo for people who can\'t see it.' }), F.text('caption', 'Caption'), F.text('credit', 'Credit'), F.select('width', 'Width', WIDTHS), F.toggle('zoom', 'Open full screen when clicked')],
+    render: (p, ctx) => `<figure class="${widthCls(p.width)} s-figure">${zoomable(p.zoom, p.src, ctx, img(p.src, p.alt, ctx, '', num(p.w) > 0 && num(p.h) > 0 ? ` width="${num(p.w)}" height="${num(p.h)}"` : '', p.width === 'full' ? '100vw' : WIDE), p)}${caption(p)}</figure>`,
   },
 
   gallery: {
     label: 'Gallery', group: 'Media', desc: 'A grid of photos',
-    defaults: () => ({ items: [{ src: '', alt: '', caption: '' }, { src: '', alt: '', caption: '' }, { src: '', alt: '', caption: '' }], columns: '3', crop: true, caption: '', width: 'wide' }),
-    fields: [F.list('items', 'Photos', [F.media('src', 'Photo'), F.text('alt', 'Alt text'), F.text('caption', 'Caption')], { itemLabel: 'Photo' }), F.select('columns', 'Columns', [['2', '2'], ['3', '3'], ['4', '4']]), F.toggle('crop', 'Crop to squares'), F.text('caption', 'Caption for the set'), F.select('width', 'Width', WIDTHS)],
-    render: (p, ctx) => `<figure class="${widthCls(p.width)} s-gallery${p.crop ? ' s-gallery--crop' : ''}" style="--cols:${num(p.columns, 3)}"><div class="s-gallery__grid">${(p.items || []).map((it) => `<figure>${img(it.src, it.alt, ctx, '', '', `(max-width: 760px) ${num(p.columns, 3) > 2 ? 50 : 100}vw, ${Math.round(1200 / num(p.columns, 3))}px`)}${it.caption ? `<figcaption>${esc(it.caption)}</figcaption>` : ''}</figure>`).join('')}</div>${caption(p)}</figure>`,
+    defaults: () => ({ items: [{ src: '', alt: '', caption: '' }, { src: '', alt: '', caption: '' }, { src: '', alt: '', caption: '' }], layout: 'grid', columns: '3', crop: true, zoom: true, caption: '', width: 'wide' }),
+    fields: [F.list('items', 'Photos', [F.media('src', 'Photo'), F.text('alt', 'Alt text'), F.text('caption', 'Caption')], { itemLabel: 'Photo' }), F.select('layout', 'Layout', [['grid', 'Even grid'], ['rows', 'Rows (whole photos, any shape)']]), F.select('columns', 'Columns (grid)', [['2', '2'], ['3', '3'], ['4', '4']]), F.toggle('crop', 'Crop to squares (grid)'), F.toggle('zoom', 'Open photos full screen when clicked'), F.text('caption', 'Caption for the set'), F.select('width', 'Width', WIDTHS)],
+    render: (p, ctx) => {
+      const rows = p.layout === 'rows', cols = num(p.columns, 3);
+      const sizes = (it) => (rows ? `(max-width: 640px) ${Math.round(shape(it) * 31)}vw, ${Math.round(shape(it) * 360)}px` : `(max-width: 760px) ${cols > 2 ? 50 : 100}vw, ${Math.round(1200 / cols)}px`);
+      const photo = (it) => `<figure${rows ? ` style="--r:${shape(it)}"` : ''}>${zoomable(p.zoom, it.src, ctx, img(it.src, it.alt, ctx, '', '', sizes(it)), it)}${it.caption ? `<figcaption>${esc(it.caption)}</figcaption>` : ''}</figure>`;
+      return `<figure class="${widthCls(p.width)} s-gallery${rows ? ' s-gallery--rows' : p.crop ? ' s-gallery--crop' : ''}" style="--cols:${cols}"><div class="s-gallery__grid">${(p.items || []).map(photo).join('')}</div>${caption(p)}</figure>`;
+    },
   },
 
   mediatext: {
