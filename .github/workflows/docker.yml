@@ -20,6 +20,8 @@ on:
       - 'lifeofpablo-interactives/nginx/**'
       - 'librariandb/**'
       - '!librariandb/**/*.md'
+      - 'yourls/plugins/oidc/**'
+      - '!yourls/plugins/oidc/**/*.md'
 jobs:
   Build:
     name: Build
@@ -50,6 +52,9 @@ jobs:
           YOURLS_USER: op://pablo/YOURLS/username
           YOURLS_PASS: op://pablo/YOURLS/password
           YOURLS_API: op://pablo/YOURLS/YOURLS_API
+          YOURLS_COOKIEKEY: op://pablo/YOURLS/YOURLS_COOKIEKEY
+          YOURLS_OIDC_CLIENT_SECRET: op://pablo/YOURLS/YOURLS_OIDC_CLIENT_SECRET
+          YOURLS_OIDC_ALLOWED_EMAILS: op://pablo/YOURLS/YOURLS_OIDC_ALLOWED_EMAILS
           MATOMO_MYSQL_USER: op://pablo/matomo/username
           MATOMO_MYSQL_DATABASE: op://pablo/matomo/database
           MATOMO_MYSQL_PASSWORD: op://pablo/matomo/password
@@ -129,6 +134,9 @@ jobs:
             YOURLS_USER="${{ steps.op-load-secret.outputs.YOURLS_USER }}"
             YOURLS_PASS="${{ steps.op-load-secret.outputs.YOURLS_PASS }}"
             YOURLS_API="${{ steps.op-load-secret.outputs.YOURLS_API }}"
+            YOURLS_COOKIEKEY='${{ steps.op-load-secret.outputs.YOURLS_COOKIEKEY }}'
+            YOURLS_OIDC_CLIENT_SECRET='${{ steps.op-load-secret.outputs.YOURLS_OIDC_CLIENT_SECRET }}'
+            YOURLS_OIDC_ALLOWED_EMAILS='${{ steps.op-load-secret.outputs.YOURLS_OIDC_ALLOWED_EMAILS }}'
             MATOMO_MYSQL_USER="${{ steps.op-load-secret.outputs.MATOMO_MYSQL_USER }}"
             MATOMO_MYSQL_PASSWORD="${{ steps.op-load-secret.outputs.MATOMO_MYSQL_PASSWORD }}"
             MATOMO_MYSQL_DATABASE="${{ steps.op-load-secret.outputs.MATOMO_MYSQL_DATABASE }}"

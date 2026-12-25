@@ -299,6 +299,13 @@ services:
       YOURLS_SITE: https://pabs.lol
       YOURLS_USER: ${YOURLS_USER}
       YOURLS_PASS: ${YOURLS_PASS}
+      # Fixed, so logins and the API token survive the container being recreated.
+      YOURLS_COOKIEKEY: ${YOURLS_COOKIEKEY}
+      # Kanidm sign-in (yourls/plugins/oidc)
+      YOURLS_OIDC_ISSUER: https://idm.lifeofpablo.com/oauth2/openid/yourls
+      YOURLS_OIDC_CLIENT_ID: yourls
+      YOURLS_OIDC_CLIENT_SECRET: ${YOURLS_OIDC_CLIENT_SECRET}
+      YOURLS_OIDC_ALLOWED_EMAILS: ${YOURLS_OIDC_ALLOWED_EMAILS}
       VIRTUAL_HOST: pabs.lol
       LETSENCRYPT_HOST: pabs.lol
     volumes:
