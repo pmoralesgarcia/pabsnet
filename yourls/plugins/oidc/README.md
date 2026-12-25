@@ -12,10 +12,12 @@ issuer, audience, expiry and nonce. Only listed people get in, each paired with 
    ```bash
    kanidm system oauth2 create yourls "YOURLS" https://pabs.lol
    kanidm system oauth2 add-redirect-url yourls https://pabs.lol/admin/
+   kanidm system oauth2 set-landing-url yourls 'https://pabs.lol/admin/?oidc=login'
    kanidm system oauth2 update-scope-map yourls <your group> openid email profile
    kanidm system oauth2 show-basic-secret yourls
    ```
    The redirect URL must match exactly, including the last slash.
+   The landing URL is where the YOURLS tile in Kanidm goes; the site root is forbidden on purpose.
 2. **1Password**: add these fields to the `YOURLS` item in the `pablo` vault. The deploy fails if one is missing.
    - `YOURLS_OIDC_CLIENT_SECRET`: the secret from the last command
    - `YOURLS_OIDC_ALLOWED_EMAILS`: your email in Kanidm
