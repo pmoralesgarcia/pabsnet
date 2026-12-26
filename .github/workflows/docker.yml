@@ -58,9 +58,9 @@ jobs:
           YOURLS_COOKIEKEY: op://pablo/YOURLS/YOURLS_COOKIEKEY
           YOURLS_OIDC_CLIENT_SECRET: op://pablo/YOURLS/YOURLS_OIDC_CLIENT_SECRET
           YOURLS_OIDC_ALLOWED_EMAILS: op://pablo/YOURLS/YOURLS_OIDC_ALLOWED_EMAILS
-          MATOMO_MYSQL_USER: op://pablo/matomo/username
-          MATOMO_MYSQL_DATABASE: op://pablo/matomo/database
-          MATOMO_MYSQL_PASSWORD: op://pablo/matomo/password
+          # MATOMO_MYSQL_USER: op://pablo/matomo/username
+          # MATOMO_MYSQL_DATABASE: op://pablo/matomo/database
+          # MATOMO_MYSQL_PASSWORD: op://pablo/matomo/password
           API_DB_HOST: op://pablo/lists-pabsnet2/server
           API_DB_PASS: op://pablo/lists-pabsnet2/password
           API_DB_USER: op://pablo/lists-pabsnet2/username
@@ -95,10 +95,6 @@ jobs:
           STUDIO_OIDC_ALLOWED_EMAILS: op://pablo/interactives-studio/STUDIO_OIDC_ALLOWED_EMAILS
           STUDIO_S3_KEY_ID: op://pablo/interactives-studio/STUDIO_S3_KEY_ID
           STUDIO_S3_SECRET: op://pablo/interactives-studio/STUDIO_S3_SECRET
-          BACKUP_B2_KEY_ID: op://pablo/backup/BACKUP_B2_KEY_ID
-          BACKUP_B2_APP_KEY: op://pablo/backup/BACKUP_B2_APP_KEY
-          BACKUP_B2_BUCKET_NAME: op://pablo/backup/BACKUP_B2_BUCKET_NAME
-          BACKUP_B2_ENDPOINT_URL: op://pablo/backup/BACKUP_B2_ENDPOINT_URL
           LIBRARIAN_SHEETS: op://pablo/librariandb/LIBRARIAN_SHEETS
           LIBRARIAN_GOOGLE_CREDENTIALS: op://pablo/librariandb/LIBRARIAN_GOOGLE_CREDENTIALS
           LIBRARIAN_PASSWORD_HASH: op://pablo/librariandb/LIBRARIAN_PASSWORD_HASH
@@ -144,9 +140,9 @@ jobs:
             YOURLS_COOKIEKEY='${{ steps.op-load-secret.outputs.YOURLS_COOKIEKEY }}'
             YOURLS_OIDC_CLIENT_SECRET='${{ steps.op-load-secret.outputs.YOURLS_OIDC_CLIENT_SECRET }}'
             YOURLS_OIDC_ALLOWED_EMAILS='${{ steps.op-load-secret.outputs.YOURLS_OIDC_ALLOWED_EMAILS }}'
-            MATOMO_MYSQL_USER="${{ steps.op-load-secret.outputs.MATOMO_MYSQL_USER }}"
-            MATOMO_MYSQL_PASSWORD="${{ steps.op-load-secret.outputs.MATOMO_MYSQL_PASSWORD }}"
-            MATOMO_MYSQL_DATABASE="${{ steps.op-load-secret.outputs.MATOMO_MYSQL_DATABASE }}"
+            # MATOMO_MYSQL_USER="${{ steps.op-load-secret.outputs.MATOMO_MYSQL_USER }}"
+            # MATOMO_MYSQL_PASSWORD="${{ steps.op-load-secret.outputs.MATOMO_MYSQL_PASSWORD }}"
+            # MATOMO_MYSQL_DATABASE="${{ steps.op-load-secret.outputs.MATOMO_MYSQL_DATABASE }}"
             VOUCH_DOMAINS="${{ steps.op-load-secret.outputs.VOUCH_DOMAINS }}"
             VOUCH_OAUTH_PROVIDER="${{ steps.op-load-secret.outputs.VOUCH_OAUTH_PROVIDER }}"
             VOUCH_OAUTH_CLIENT_ID="${{ steps.op-load-secret.outputs.VOUCH_OAUTH_CLIENT_ID }}"
@@ -172,10 +168,6 @@ jobs:
             STUDIO_OIDC_ALLOWED_EMAILS="${{ steps.op-load-secret.outputs.STUDIO_OIDC_ALLOWED_EMAILS }}"
             STUDIO_S3_KEY_ID="${{ steps.op-load-secret.outputs.STUDIO_S3_KEY_ID }}"
             STUDIO_S3_SECRET="${{ steps.op-load-secret.outputs.STUDIO_S3_SECRET }}"
-            BACKUP_B2_KEY_ID="${{ steps.op-load-secret.outputs.BACKUP_B2_KEY_ID }}"
-            BACKUP_B2_APP_KEY="${{ steps.op-load-secret.outputs.BACKUP_B2_APP_KEY }}"
-            BACKUP_B2_BUCKET_NAME="${{ steps.op-load-secret.outputs.BACKUP_B2_BUCKET_NAME }}"
-            BACKUP_B2_ENDPOINT_URL="${{ steps.op-load-secret.outputs.BACKUP_B2_ENDPOINT_URL }}"
             # Single quotes: compose reads these literally, so the $ signs in a bcrypt hash survive.
             LIBRARIAN_SHEETS='${{ steps.op-load-secret.outputs.LIBRARIAN_SHEETS }}'
             LIBRARIAN_GOOGLE_CREDENTIALS='${{ steps.op-load-secret.outputs.LIBRARIAN_GOOGLE_CREDENTIALS }}'
