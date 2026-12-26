@@ -74,7 +74,7 @@ services:
       - app_network
 
   miniflux:
-    image: miniflux/miniflux:2.3.3
+    image: miniflux/miniflux:2.3.7
     container_name: miniflux
     ports:
       - "8084:8080"
@@ -160,26 +160,6 @@ services:
     networks:
       - app_network
 
-  # lifeofpablo-app:
-  #   build:
-  #     dockerfile: ./lifeofpablo/Dockerfile 
-  #   container_name: lifeofpablo-app
-  #   restart: always
-  #   ports:
-  #     - "8110:80"
-  #   volumes:
-  #     - ./lifeofpablo.com/www:/var/www/main
-  #     - ./lifeofpablo-interactives/www:/var/www/interactives
-  #     - ./lifeofpablo-guestbook/www/guestbook:/var/www/guestbook
-  #     - ./lifeofpablo-linkinbio/www:/var/www/linkinbio
-  #   labels:
-  #     - "traefik.enable=true"
-  #     - "traefik.http.routers.lifeofpablo-proxy.rule=Host(`lifeofpablo.com`)"
-  #     - "traefik.http.routers.lifeofpablo-proxy.entrypoints=websecure"
-  #     - "traefik.http.routers.lifeofpablo-proxy.tls.certresolver=myresolver"
-  #   networks:
-  #     - app_network
-
   wishlist:
     container_name: wishlist
     image: ghcr.io/cmintey/wishlist:v0.66.0
@@ -215,21 +195,6 @@ services:
       - "traefik.http.routers.lifeofpablo-s3.rule=Host(`static.lifeofpablo.com`) || Host(`photos.lifeofpablo.com`)"
       - "traefik.http.routers.lifeofpablo-s3.entrypoints=websecure"
       - "traefik.http.routers.lifeofpablo-s3.tls.certresolver=myresolver"
-    networks:
-      - app_network
-
-  europe24:
-    container_name: europe24
-    restart: always 
-    build:
-      dockerfile: ./europe24/Dockerfile  
-    volumes:
-      - ./europe24/www/yellow-main:/var/www/html
-    ports:
-      - "8125:80"
-    environment:
-      - VIRTUAL_HOST=eu24.lifeofpablo.com
-      - LETSENCRYPT_HOST=eu24.lifeofpablo.com
     networks:
       - app_network
 
@@ -455,49 +420,7 @@ services:
     networks:
       - app_network
 
-  11ty:
-    container_name: 11ty
-    build:
-      context: ./11vty/eleventy-from-scratch
-    environment:
-      - NODE_ENV=production
-      - VIRTUAL_HOST=beta.lifeofpablo.com
-      - LETSENCRYPT_HOST=beta.lifeofpablo.com
-    ports:
-      - "3455:8080"
-    networks:
-      - app_network
-
-  lifeofpablo-11ty-proxy:
-    container_name: lifeofpablo-11ty-proxy
-    image: nginx:bookworm
-    ports: 
-      - "3456:80"
-    volumes:
-      - ./nginx-proxy/lifeofpablo-11ty:/etc/nginx/conf.d
-    depends_on:
-      - 11ty 
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.11vty.rule=Host(`beta.lifeofpablo.com`)"
-      - "traefik.http.routers.11vty.entrypoints=websecure"
-      - "traefik.http.routers.11vty.tls.certresolver=myresolver"
-    networks:
-      - app_network
-
-  it-tools:
-    image: 'corentinth/it-tools:latest'
-    ports:
-      - '8234:80'
-    restart: unless-stopped
-    container_name: it-tools
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.it-tools.rule=Host(`it-tools.lifeofpablo.com`)"
-      - "traefik.http.routers.it-tools.entrypoints=websecure"
-      - "traefik.http.routers.it-tools.tls.certresolver=myresolver"
-    networks:
-      - app_network
+ 
 
   # LibrarianDB: a private catalog backed by Google Sheets (see librariandb/README.md).
   # Secrets come from 1Password (item "librariandb") through the .env that docker.yml writes.
@@ -537,6 +460,7 @@ services:
       - "traefik.http.services.librariandb.loadbalancer.server.port=80"
     networks:
       - app_network
+
 
 volumes:
   mariadb:

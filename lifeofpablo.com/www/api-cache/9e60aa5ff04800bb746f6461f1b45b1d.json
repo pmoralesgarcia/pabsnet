@@ -1,0 +1,11 @@
+{
+    "title": "Home",
+    "author": "Pablo Morales",
+    "published": "2024-12-11 23:36:09",
+    "tag": "",
+    "page_image": "",
+    "content": "<p>Things about <a class=\"h-card\" href=\"https:\/\/lifeofpablo.com\/\">Pablo Morales<\/a>\n:<\/p>\n\n<ul>\n<li>I like collecting\/listening to <a href=\"\/lists\/vinyls\">Vinyls<\/a><\/li>\n<li>Love using analog technology<\/li>\n<li>I speak English, Spanish and French<\/li>\n<li>Enjoy Traveling! Check out my <a href=\"\/photography\">photos<\/a><\/li>\n<li>I love getting song recommendations!<\/li>\n<\/ul>\n\n<p>Check out my<a href=\"\/now\"> \/now<\/a> page!<\/p>\n\n<style>\n.main > h1 {\ndisplay: none;\n}\n\n<\/style>\n",
+    "url_full": "http:\/\/localhost:8000\/",
+    "url_path": "\/",
+    "related": []
+}

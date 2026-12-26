@@ -1,0 +1,1110 @@
+{
+    "pagination": {
+        "current": null,
+        "total": null,
+        "next": "",
+        "prev": ""
+    },
+    "items": [
+        {
+            "title": "RSVP Yes:  Homebrew Website Club - Pacific (Jan 21, 2026)",
+            "author": "Pablo Morales",
+            "published": "2026-01-19 23:34:30",
+            "tag": "webmention, IndieWeb, Homebrew Website Club",
+            "page_image": "",
+            "content": "<p>RSVPs <span class=\"p-rsvp\">yes<\/span> to <a href=\"https:\/\/events.indieweb.org\/2026\/01\/homebrew-website-club-pacific-qozK22YGfBjx\" class=\"u-in-reply-to\">Homebrew Website Club - Pacific  <\/a> Jan 21, 2026<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/rsvp-yes-homebrew-website-club-pacific-jan-21-2026",
+            "url_path": "\/note\/rsvp-yes-homebrew-website-club-pacific-jan-21-2026"
+        },
+        {
+            "title": "RSVP: IndieWebCamp San Diego 2025",
+            "author": "Pablo Morales",
+            "published": "2025-11-18 15:52:21",
+            "tag": "RSVP, events, IndieWeb",
+            "page_image": "",
+            "content": "<p>RSVPs <span class=\"p-rsvp\">maybe<\/span> to <a href=\"https:\/\/events.indieweb.org\/2025\/12\/indiewebcamp-san-diego-2025-jhCO6w8CyVHg\" class=\"u-in-reply-to\">IndieWebCamp San Diego 2025 <\/a><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/rsvp-indiewebcamp-san-diego-2025",
+            "url_path": "\/note\/rsvp-indiewebcamp-san-diego-2025"
+        },
+        {
+            "title": "Listened to La Fuite",
+            "author": "Pablo Morales",
+            "published": "2025-03-29 23:19:00",
+            "tag": "youtube, video, french, music",
+            "page_image": "",
+            "content": "<p>Listened to <a href=\"https:\/\/www.youtube.com\/watch?v=RXnQPnHjJ_0\">La Fuite<\/a> by Albin de la Simone &amp; Alexandre Tharaud<\/p>\n\n<div class=\"flexible\"><iframe src=\"https:\/\/www.youtube.com\/embed\/RXnQPnHjJ_0?hl=en\" frameborder=\"0\" allow=\"fullscreen\"><\/iframe><\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/listened-to-la-fuite",
+            "url_path": "\/note\/listened-to-la-fuite"
+        },
+        {
+            "title": "Let's Go Oakland!",
+            "author": "Pablo Morales",
+            "published": "2025-03-25 15:50:18",
+            "tag": "Note, soccker, Oakland Roots, FC, Oakland Colosseum, public transit",
+            "page_image": "",
+            "content": "<p>The other day I went to the Oakland Colosseum and had such a blast.<\/p>\n\n<audio controls=\"controls\">\n  <source src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/oakland-soccer\/lets-go-oakland.mp3\" type=\"audio\/mpeg\">\n  Your browser does not support the audio tag.\n<\/audio>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/let-s-go-oakland",
+            "url_path": "\/note\/let-s-go-oakland"
+        },
+        {
+            "title": "Banana Pudding",
+            "author": "Pablo Morales",
+            "published": "2025-03-25 15:37:18",
+            "tag": "Note, banana pudding, snacks",
+            "page_image": "",
+            "content": "<p>Today I had banana pudding for dessert and I am hooked. I was in heaven.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/banana-pudding",
+            "url_path": "\/note\/banana-pudding"
+        },
+        {
+            "title": "Open Studio Hours - The Faight Collective",
+            "author": "Pablo Morales",
+            "published": "2025-02-25 19:37:18",
+            "tag": "The Faight Collective, events",
+            "page_image": "https:\/\/static.lifeofpablo.com",
+            "content": "<p>RSVPs <span class=\"p-rsvp\">yes<\/span> to <a href=\"https:\/\/events.indieweb.org\/2024\/12\/indieweb-sf-brunch-jfTJ1SbEpDTx\" class=\"u-in-reply-to\">Open Studio Hours<\/a><\/p>\n\n<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/open-studio-the-faight.png\" alt=\"Open Studio Hours\" title=\"Open Studio Hours\" \/><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/open-studio-hours-the-faight-collective",
+            "url_path": "\/note\/open-studio-hours-the-faight-collective"
+        },
+        {
+            "title": "Late Night thought",
+            "author": "Pablo Morales",
+            "published": "2024-12-21 23:56:33",
+            "tag": "2016, note, thoughts, late night thoughts",
+            "page_image": "",
+            "content": "<p>This is something I wrote down in 2017 late at night.<\/p>\n\n<blockquote>\n  <p>To an owl, good night is a greeting and good morning is a 'goodbye'<\/p>\n<\/blockquote>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/late-night-thought",
+            "url_path": "\/note\/late-night-thought"
+        },
+        {
+            "title": "I'm Pablo the Elf",
+            "author": "Pablo Morales",
+            "published": "2024-12-11 20:05:48",
+            "tag": "elf, Pablo, festive, holidays, 2024",
+            "page_image": "",
+            "content": "<p>Me wearing an elf hat!<\/p>\n\n<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/pablo-the-elf.jpg\" alt=\"Pablo the Elf\" title=\"Pablo the Elf\" \/><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/i-m-pablo-the-elf",
+            "url_path": "\/note\/i-m-pablo-the-elf"
+        },
+        {
+            "title": "RSVP: IndieWeb SF Brunch",
+            "author": "Pablo Morales",
+            "published": "2024-12-10 13:49:55",
+            "tag": "RSVP, Webmention, IndieWeb, Brunch, San Francisco",
+            "page_image": "",
+            "content": "<p>I'm hosting IndieWeb SF Brunch with <a href=\"https:\/\/tantek.com\/\">Tantek<\/a>!<\/p>\n\n<p><a href=\"https:\/\/lifeofpablo.com\" class=\"p-author h-card\">Pablo Morales <\/a>RSVPs <span class=\"p-rsvp\">yes<\/span> to <a href=\"https:\/\/events.indieweb.org\/2024\/12\/indieweb-sf-brunch-jfTJ1SbEpDTx\" class=\"u-in-reply-to\">IndieWeb SF Brunch | December 15, 2024<\/a><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/rsvp-indieweb-sf-brunch",
+            "url_path": "\/note\/rsvp-indieweb-sf-brunch"
+        },
+        {
+            "title": "Blog of the .Day",
+            "author": "Pablo Morales",
+            "published": "2024-10-04 18:46:04",
+            "tag": "Blog of the day, blogs, likes, webmention",
+            "page_image": "",
+            "content": "<p>Liked: <a href=\"https:\/\/blogofthe.day\/\" class=\"u-like-of\"> Blog of the .Day <\/a><\/p>\n\n<p>Explore the (indie) web, one blog at a time.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/blog-of-the-day",
+            "url_path": "\/note\/blog-of-the-day"
+        },
+        {
+            "title": "Liked: Please, Please Please by Sabrina Carpenter",
+            "author": "Pablo Morales",
+            "published": "2024-10-04 18:42:29",
+            "tag": "Sabrina Carpenter, Please Please Please, music",
+            "page_image": "",
+            "content": "<p>Liked: <a href=\"https:\/\/www.youtube.com\/watch?v=cF1Na4AIecM\" class=\"u-like-of\"> Please, Please Please by Sabrina Carpenter <\/a><\/p>\n\n<p>Catchy song<\/p>\n\n<div class=\"video-container\">\n\n<iframe width=\"916\" height=\"515\" src=\"https:\/\/www.youtube.com\/embed\/cF1Na4AIecM\" title=\"Sabrina Carpenter - Please Please Please (Official Video)\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" allowfullscreen=\"allowfullscreen\"><\/iframe>\n\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/liked-please-please-please-by-sabrina-carpenter",
+            "url_path": "\/note\/liked-please-please-please-by-sabrina-carpenter"
+        },
+        {
+            "title": "RSVP: Homebrew Website Club - Pacific Oct 9, 2024",
+            "author": "Pablo Morales",
+            "published": "2024-10-02 22:13:18",
+            "tag": "Webmention, RSVP, IndieWeb",
+            "page_image": "",
+            "content": "<p><img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/events.indieweb.org\/storage\/events\/20230817-Papx5j4ElSWFdHuZpIuEQJJdDCBY97.jpg\" alt=\"IndieWeb Logo Image\"><\/p>\n\n<pre><code>RSVP &lt;span class=\"p-rsvp green b\"&gt;yes&lt;\/span&gt; \nto &lt;a href=\"https:\/\/events.indieweb.org\/2024\/10\/homebrew-website-club-pacific-VZJQwWYXD9Ks\"&gt;Homebrew Website Club - Pacific Oct 9, 2024&lt;\/a&gt;\n<\/code><\/pre>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/rsvp-homebrew-website-club-pacific-oct-9-2024",
+            "url_path": "\/note\/rsvp-homebrew-website-club-pacific-oct-9-2024"
+        },
+        {
+            "title": "Liked: BOP SPOTTER by Riley Walz",
+            "author": "Pablo Morales",
+            "published": "2024-10-02 19:07:25",
+            "tag": "police, sound, shazam, surveillance, shotspotter",
+            "page_image": "",
+            "content": "<p>Liked: <a href=\"https:\/\/walzr.com\/bop-spotter\" class=\"u-like-of\">BOP SPOTTER by Riley Walz<\/a><\/p>\n\n<blockquote>\n  <p>This is culture surveillance. No one notices, no one consents. But it's not about catching criminals. It's about catching vibes. A constant feed of what\u2019s popping off in real-time.<\/p>\n<\/blockquote>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/liked-bop-spotter-by-riley-walz",
+            "url_path": "\/note\/liked-bop-spotter-by-riley-walz"
+        },
+        {
+            "title": "Choses \u00e0 faire",
+            "author": "Pablo Morales",
+            "published": "2024-09-17 19:50:34",
+            "tag": "todo, Choses \u00e0 faire",
+            "page_image": "",
+            "content": "<ul>\n<li>Faire ma valise !\n\n<ul>\n<li>Acheter\/arranger des petits morceaux<\/li>\n<li>Sac de trail mix<\/li>\n<li>Des fruits<\/li>\n<\/ul><\/li>\n<li>Les deux m\u00e9dicaments<\/li>\n<li>Les m\u00e9dicaments\n\n<ul>\n<li>L'eau<\/li>\n<li>Gel\/ misteSaline au nez<\/li>\n<\/ul><\/li>\n<li>Des panneaux<\/li>\n<li>Oreillers<\/li>\n<li>Les yeux\n\n<ul>\n<li>Liquide de lentilles<\/li>\n<li>Lentilles<\/li>\n<\/ul><\/li>\n<li>3 chemise<\/li>\n<li>Chemise sportif et pantalon<\/li>\n<li>2 pantalon<\/li>\n<li>Anti-transpirant<\/li>\n<li>Chaussures<\/li>\n<li>Chaussettes<\/li>\n<\/ul>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/choses-\u00e0-faire",
+            "url_path": "\/note\/choses-\u00e0-faire"
+        },
+        {
+            "title": "groceries",
+            "author": "Pablo Morales",
+            "published": "2024-09-17 19:42:26",
+            "tag": "groceries",
+            "page_image": "",
+            "content": "<p>Just some groceries for the week!<\/p>\n\n<ul>\n<li>beef<\/li>\n<li>chicken<\/li>\n<li>cookies<\/li>\n<li>tomatoes<\/li>\n<li>fruit<\/li>\n<li>bags<\/li>\n<li>small tortillas<\/li>\n<li>eggs<\/li>\n<li>sweets<\/li>\n<\/ul>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/groceries",
+            "url_path": "\/note\/groceries"
+        },
+        {
+            "title": "Liked: New innovations in credit cards, 1985",
+            "author": "Pablo Morales",
+            "published": "2024-09-01 17:30:28",
+            "tag": "CBC, Canada, credit cards, 1985, technology, security, credit card fraud",
+            "page_image": "",
+            "content": "<p>Liked: <a href=\"https:\/\/www.youtube.com\/watch?v=_TBD8HTssRA\" class=\"u-like-of\"> New innovations in credit cards, 1985 <\/a><\/p>\n\n<p>It was very fascinating to learn how credit cards worked during this time era. I learned about the changes in technology and at the core, it seems we face some of the most common issues.<\/p>\n\n<div class=\"video-container\">\n\n<iframe width=\"657\" height=\"493\" src=\"https:\/\/www.youtube.com\/embed\/_TBD8HTssRA\" title=\"New innovations in credit cards, 1985\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" allowfullscreen=\"allowfullscreen\"><\/iframe>\n\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/liked-new-innovations-in-credit-cards-1985",
+            "url_path": "\/note\/liked-new-innovations-in-credit-cards-1985"
+        },
+        {
+            "title": "Liked:  Fairlane | An LGBT Short Film",
+            "author": "Pablo Morales",
+            "published": "2024-09-01 17:22:25",
+            "tag": "LGBT, short film, Fairlane",
+            "page_image": "",
+            "content": "<p>Liked: <a href=\"https:\/\/youtu.be\/rnskewNgv5I\" class=\"u-like-of\">Fairlane | An LGBT Short Film <\/a><\/p>\n\n<p>It's an adorable LGBT short film but left me with a cliffhanger. I hope there is a part 2! Please, please, please!<\/p>\n\n<div class=\"video-container\">\n\n<iframe width=\"657\" height=\"370\" src=\"https:\/\/www.youtube.com\/embed\/rnskewNgv5I\" title=\"Fairlane | An LGBT Short Film\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" allowfullscreen=\"allowfullscreen\"><\/iframe>\n\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/liked-fairlane-an-lgbt-short-film",
+            "url_path": "\/note\/liked-fairlane-an-lgbt-short-film"
+        },
+        {
+            "title": "Went to the Buzzfeed LA Office",
+            "author": "Pablo Morales",
+            "published": "2024-07-05 16:48:34",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/buzzfeed-la.jpg\" alt=\"BuzzFeed LA office\" title=\"BuzzFeed LA office\" \/><\/p>\n\n<p>Buzzfeed!<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/went-to-the-buzzfeed-la-office",
+            "url_path": "\/note\/went-to-the-buzzfeed-la-office"
+        },
+        {
+            "title": "A blast from the past!",
+            "author": "Pablo Morales",
+            "published": "2024-06-20 23:27:05",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<div style=\"padding:56.25% 0 0 0;position:relative;\"><iframe src=\"https:\/\/player.vimeo.com\/video\/61752180?h=ab4f091e51&color=ff9933\" style=\"position:absolute;top:0;left:0;width:100%;height:100%;\" frameborder=\"0\" allow=\"autoplay; fullscreen; picture-in-picture\" allowfullscreen=\"allowfullscreen\"><\/iframe><\/div>\n\n\n\n<p><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/a-blast-from-the-past",
+            "url_path": "\/note\/a-blast-from-the-past"
+        },
+        {
+            "title": "Just Another Day in San Francisco",
+            "author": "Pablo Morales",
+            "published": "2024-06-20 22:56:29",
+            "tag": "2024, note, San Francisco",
+            "page_image": "https:\/\/static.lifeofpablo.com\/media\/images\/notes\/pabs-sf.jpg",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/pabs-sf.jpg\" alt=\"Pablo posing in San Francisco\">\n   <div>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/just-another-day-in-san-francisco",
+            "url_path": "\/note\/just-another-day-in-san-francisco"
+        },
+        {
+            "title": "Pok\u00e9mon",
+            "author": "Pablo Morales",
+            "published": "2024-06-09 00:23:39",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/intro-pokemon.gif\" alt=\"[imageDefaultAlt]\" title=\"[imageDefaultAlt]\" \/><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/pok\u00e9mon",
+            "url_path": "\/note\/pok\u00e9mon"
+        },
+        {
+            "title": "Alsatian dialect, France",
+            "author": "Pablo Morales",
+            "published": "2024-05-29 22:18:48",
+            "tag": "2024, note, Alsatian, Alsacien",
+            "page_image": "",
+            "content": "<div class=\"video-container\">\n\n<div class=\"flexible\"><iframe src=\"https:\/\/www.youtube.com\/embed\/fsljo-6gvMs?hl=en\" frameborder=\"0\" allow=\"fullscreen\"><\/iframe><\/div>\n\n<\/div>\n\n<p>I need to learn Alsatian again, I was getting decent when I was studying it in Strasbourg.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/alsatian-dialect-france",
+            "url_path": "\/note\/alsatian-dialect-france"
+        },
+        {
+            "title": "Closing Scene in Call Me By Your Name",
+            "author": "Pablo Morales",
+            "published": "2024-05-29 22:09:37",
+            "tag": "2024, note, Call Me By Your Name",
+            "page_image": "",
+            "content": "<p>This scene in <em>Call Me By Your Name<\/em> gets me every time.<\/p>\n\n<div class=\"video-container\">\n\n<div class=\"flexible\"><iframe src=\"https:\/\/www.youtube.com\/embed\/O0jzxPAuo6c?hl=en\" frameborder=\"0\" allow=\"fullscreen\"><\/iframe><\/div>\n\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/closing-scene-in-call-me-by-your-name",
+            "url_path": "\/note\/closing-scene-in-call-me-by-your-name"
+        },
+        {
+            "title": "Can't Sleep on Planes (Much)",
+            "author": "Pablo Morales",
+            "published": "2024-05-20 05:35:29",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p>No matter how much I try, I simply can't fall asleep for more than an hour at best. It probably has to do with traveling and being on the go.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/can-t-sleep-on-planes-much",
+            "url_path": "\/note\/can-t-sleep-on-planes-much"
+        },
+        {
+            "title": "Hello Berlin",
+            "author": "Pablo Morales",
+            "published": "2024-05-14",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p>What a beautiful day in Berlin! So stoked for the Greentech Festival!<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/hello-berlin",
+            "url_path": "\/note\/hello-berlin"
+        },
+        {
+            "title": "DB is running late",
+            "author": "Pablo Morales",
+            "published": "2024-05-13 09:24:47",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p>What a day. The DB train to Hamburg is running late. Better late than never.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/db-is-running-late",
+            "url_path": "\/note\/db-is-running-late"
+        },
+        {
+            "title": "Hello Copenhagen!",
+            "author": "Pablo Morales",
+            "published": "2024-05-13 05:36:19",
+            "tag": "2024, note, copenhagen",
+            "page_image": "",
+            "content": "<p><img src=\"\/media\/images\/IMG_0222.jpg\" width=\"4032\" height=\"3024\" alt=\"[imageDefaultAlt]\" title=\"[imageDefaultAlt]\" \/><br \/>\nHello Copenhagen<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/hello-copenhagen",
+            "url_path": "\/note\/hello-copenhagen"
+        },
+        {
+            "title": "Copenhagen",
+            "author": "Pablo Morales",
+            "published": "2024-05-11 05:39:06",
+            "tag": "2024, note, Copenhagen",
+            "page_image": "",
+            "content": "<p>Copenhagen, you make me so happy to be here.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/copenhagen",
+            "url_path": "\/note\/copenhagen"
+        },
+        {
+            "title": "The train pulling up",
+            "author": "Pablo Morales",
+            "published": "2024-04-26 21:05:18",
+            "tag": "2024, note, amtrak, train",
+            "page_image": "",
+            "content": "<video controls=\"controls\">\n<source src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/train.ogg\" type=\"video\/ogg\">\n\n  Download the\n  <a href=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/train.ogg\">OGG<\/a>\n  video.\n<\/video>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/the-train-pulling-up",
+            "url_path": "\/note\/the-train-pulling-up"
+        },
+        {
+            "title": "Student Playing the Harmonica",
+            "author": "Pablo Morales",
+            "published": "2024-04-25 16:38:46",
+            "tag": "2024, note, harmonica",
+            "page_image": "",
+            "content": "<figure>\n <audio controls=\"controls\">\n  <source src=\"https:\/\/static.lifeofpablo.com\/media\/audio\/harmonica.wav\" type=\"audio\/wav\">\n  Your browser does not support the audio tag.\n<\/audio> \n<\/figure>\n\n<p>One of my students is playing the harmonica and it's super cool!<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/student-playing-the-harmonica",
+            "url_path": "\/note\/student-playing-the-harmonica"
+        },
+        {
+            "title": "Still thinking of that Sonoratown Burrito",
+            "author": "Pablo Morales",
+            "published": "2024-04-25 00:48:46",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/sonoratown.jpeg\" alt=\"sonoratown burrito\" title=\"sonoratown burrito\" \/><\/p>\n\n<p>Until we meet again<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/still-thinking-of-that-sonoratown-burrito",
+            "url_path": "\/note\/still-thinking-of-that-sonoratown-burrito"
+        },
+        {
+            "title": "Jamming out to Taylor Swift",
+            "author": "Pablo Morales",
+            "published": "2024-04-23 10:45:02",
+            "tag": "2024, Taylor Swift",
+            "page_image": "",
+            "content": "<p>On my way back from Los Angeles the other day, I spent two of the 5 hours listening to Taylor Swift.<\/p>\n\n<p>I hope <a href=\"https:\/\/jamesg.blog\/\">James<\/a> is proud of this note.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/jamming-to-taylor-swift",
+            "url_path": "\/note\/jamming-to-taylor-swift"
+        },
+        {
+            "title": "2024-04-22",
+            "author": "Pablo Morales",
+            "published": "2024-04-22 21:31:22",
+            "tag": "2024, note, RSVP",
+            "page_image": "",
+            "content": "<p><img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/events.indieweb.org\/storage\/events\/20201204-PoHDOxWZ26mkbS4T6Uf5mQdBnV48GR.jpg\" alt=\"Homebrew Website Club\"><\/p>\n\n<p>RSVP <span class=\"p-rsvp green b\">yes<\/span> to <a href=\"https:\/\/events.indieweb.org\/2024\/04\/homebrew-website-club-pacific-Jj04nioaVNRW\">Homebrew Website Club - Pacific<\/a><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2024-04-22",
+            "url_path": "\/note\/2024-04-22"
+        },
+        {
+            "title": "RSVP to Front End Study Hall",
+            "author": "Pablo Morales",
+            "published": "2024-04-22 21:25:23",
+            "tag": "2024, note, RSVP",
+            "page_image": "",
+            "content": "<p><img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/events.indieweb.org\/storage\/events\/20240415-Oy0em0Fjj8CJNLy4gDYdMdiHJ1CI19.jpg\" alt=\"Front Ed Study Hall Banner\"><\/p>\n\n<p>RSVP <span class=\"p-rsvp green b\">yes<\/span> to &lt;a href=\"<a href=\"https:\/\/events.indieweb.org\/2024\/04\/front-end-study-hall-FHS5M2AofkU4\">https:\/\/events.indieweb.org\/2024\/04\/front-end-study-hall-FHS5M2AofkU4<\/a>\" class=\"Front End Study Hall<\/a><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/rsvp-to-front-end-study-hall",
+            "url_path": "\/note\/rsvp-to-front-end-study-hall"
+        },
+        {
+            "title": "ch\u00e9rir - French word of the day",
+            "author": "Pablo Morales",
+            "published": "2024-04-22 11:22:52",
+            "tag": "2024, note, french",
+            "page_image": "",
+            "content": "<p><strong>ch\u00e9rir<\/strong> [\u0283erir] <em>vir<\/em> to cherish; to love (s.o.) dearly.<\/p>\n\n<p>Usage: Il faut ch\u00e9rir ta f\u00e9mme.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/cherir",
+            "url_path": "\/note\/cherir"
+        },
+        {
+            "title": "figue - French word of the day",
+            "author": "Pablo Morales",
+            "published": "2024-04-19 13:50:52",
+            "tag": "2024, note, french",
+            "page_image": "",
+            "content": "<p><strong>figue<\/strong> [fig] <em>nf<\/em> (a) fig (b) <strong>f. de barberie,<\/strong> prickly pear<\/p>\n\n<p>Usage: Je mange des <em>figues<\/em>. (I eat <em>figs<\/em>.)<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/figue-french-word-of-the-day",
+            "url_path": "\/note\/figue-french-word-of-the-day"
+        },
+        {
+            "title": "\ud83c\udff3\ufe0f\u200d\ud83c\udf08 Thank you so much Jo! \ud83c\udff3\ufe0f\u200d\ud83c\udf08",
+            "author": "Pablo Morales",
+            "published": "2024-04-16 12:17:00",
+            "tag": "2024, note, webmention",
+            "page_image": "",
+            "content": "<p>In reply to <a href=\"https:\/\/dead.garden\/blog\/like-of-pablos-another-side-of-me.html\" class=\"u-reply-to\">Jo<\/a><\/p>\n\n<p>Thank you so much for the kind words. It means a lot! It's been a pebble that has been in my shoe for a while and I finally let it out. I hope I can be an example to others and to individuals who have my background as well.<\/p>\n\n<p>I hope to see you in Germany in May, if you're around!?<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/thank-you-so-much-jo",
+            "url_path": "\/note\/thank-you-so-much-jo"
+        },
+        {
+            "title": "Went on a great hike",
+            "author": "Pablo Morales",
+            "published": "2024-04-14 21:09:38",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/IMG_0030.jpeg\" alt=\"Mountain Hike Trail\">\n   <div>\n\n<p>I went on a great hike with my friend <a href=\"https:\/\/ragt.ag\/\">Angelo<\/a>.<\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/went-on-a-great-hike",
+            "url_path": "\/note\/went-on-a-great-hike"
+        },
+        {
+            "title": "Hanging out in Los Angeles",
+            "author": "Pablo Morales",
+            "published": "2024-04-14 21:07:31",
+            "tag": "2024, note, Los Angeles",
+            "page_image": "",
+            "content": "<p>Currently working on my website at a coffee shop in Los Angeles with <a href=\"https:\/\/manic.so\/\">Manuel Nila<\/a>.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/hanging-out-in-los-angeles",
+            "url_path": "\/note\/hanging-out-in-los-angeles"
+        },
+        {
+            "title": "Won $25 Dollars in Reno",
+            "author": "Pablo Morales",
+            "published": "2024-04-09 00:51:28",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p>I won 25 dollars on slots, So I bought a cookie!<\/p>\n\n<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/cookie-reno.jpeg\" alt=\"cookie\" title=\"cookie\" \/><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/won-25-dollars-in-reno",
+            "url_path": "\/note\/won-25-dollars-in-reno"
+        },
+        {
+            "title": "Reply to Joe Crawford",
+            "author": "Pablo Morales",
+            "published": "2024-03-29 19:34:34",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p>Reply to <a href=\"https:\/\/artlung.com\/blog\/2024\/03\/27\/links-morn-a-variety-of-links\/\" class=\"u-reply-to\">Joe Crawford<\/a><\/p>\n\n<blockquote>\n  <p>Pablo shared bravely this month. I have had the honor of having a fair number of people come out to me in the 1990s and I always felt honored when they shared that with me. And my ex-spouse as part of our slow-motion breakup learned a great deal about their own sexuality and I was always encouraging of them sorting out how they are and how they would like to live. People must be who they are. I\u2019m proud of you Pablo!<\/p>\n<\/blockquote>\n\n<p>Thank you so much for the very kind words Joe! This means so much!  I'm happier now that I'm living my more honest self. I appreciate you sharing the experiences you've had with other individuals too. It really warms my heart!<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/reply-to-joe-crawford",
+            "url_path": "\/note\/reply-to-joe-crawford"
+        },
+        {
+            "title": "Me Everytime It Rains",
+            "author": "Pablo Morales",
+            "published": "2024-03-23 15:06:58",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/come-clean-hilary-duff.jpg\" alt=\"Come clean\">\n   <div>\n\n<p>Me every time it rains<\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/me-everytime-it-rains",
+            "url_path": "\/note\/me-everytime-it-rains"
+        },
+        {
+            "title": "RSVP: Build a Website in an Hour",
+            "author": "Pablo Morales",
+            "published": "2024-03-22 20:35:51",
+            "tag": "2024, note, rsvp, webmention",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/events.indieweb.org\/storage\/events\/20230817-Papx5j4ElSWFdHuZpIuEQJJdDCBY97.jpg\" alt=\"IndieWeb Logo Image\">\n\n    RSVP <span class=\"p-rsvp green b\">yes<\/span> \n    to <a href=\"https:\/\/events.indieweb.org\/2024\/03\/build-a-website-in-an-hour-lUYv5DntQ3Sr\" class=\"u-in-reply-to\">Build a Website in An Hour<\/a>\n\n\n    <\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/rsvp-build-a-website-in-an-hour",
+            "url_path": "\/note\/rsvp-build-a-website-in-an-hour"
+        },
+        {
+            "title": "Today, we spoke about retirement",
+            "author": "Pablo Morales",
+            "published": "2024-03-21 16:38:35",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p>Today work hosted a meeting about retirement. It makes me feel good but also it makes me worried at the same time.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/today-we-spoke-about-retirement",
+            "url_path": "\/note\/today-we-spoke-about-retirement"
+        },
+        {
+            "title": "Signed Chris Burnell's Guestbook",
+            "author": "Pablo Morales",
+            "published": "2024-03-21 14:57:55",
+            "tag": "2024, note, webmention",
+            "page_image": "",
+            "content": "<p>First of all I really enjoy your <a href=\"https:\/\/chrisburnell.com\/guestbook\/\" class=\"u-reply-to\">Guestbook<\/a> and the badass dinosaur cursor ! I really enjoy your website.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/signed-chris-burnell-s-guestbook",
+            "url_path": "\/note\/signed-chris-burnell-s-guestbook"
+        },
+        {
+            "title": "2024-03-21",
+            "author": "Pablo Morales",
+            "published": "2024-03-19 16:07:29",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/managing-google-workspace.png\" alt=\"Managing Google Workspace certificate\">\n   <div>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2024-03-21",
+            "url_path": "\/note\/2024-03-21"
+        },
+        {
+            "title": "I updated my \/now page",
+            "author": "Pablo Morales",
+            "published": "2024-03-18 23:09:45",
+            "tag": "2024, note, now page, note",
+            "page_image": "",
+            "content": "<p>Updated Now Page: <a href=\"https:\/\/lifeofpablo.com\/now\/\">https:\/\/lifeofpablo.com\/now\/<\/a><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/i-updated-my-now-page",
+            "url_path": "\/note\/i-updated-my-now-page"
+        },
+        {
+            "title": "Jamming Out to Mika",
+            "author": "Pablo Morales",
+            "published": "2024-03-18 23:08:31",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p>What is everyone jamming out to?<\/p>\n\n<p>I'm jamming out to:\nElle Me Dit  by Mika<\/p>\n\n<iframe width=\"560\" height=\"315\" src=\"https:\/\/www.youtube-nocookie.com\/embed\/NiHWwKC8WjU?si=NjhenxwlcPrSSJIj\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" allowfullscreen=\"allowfullscreen\"><\/iframe>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/jamming-out-to-mika",
+            "url_path": "\/note\/jamming-out-to-mika"
+        },
+        {
+            "title": "RSVP to PancakesCon 5 \u2013 Full Stack Hack",
+            "author": "Pablo Morales",
+            "published": "2024-03-18 22:35:05",
+            "tag": "2024, note",
+            "page_image": "https:\/\/pancakescon.files.wordpress.com\/2024\/01\/cropped-pc5.jpg",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/pancakescon.files.wordpress.com\/2024\/01\/cropped-pc5.jpg\" alt=\"Event Image\">\n\n    RSVP <span class=\"p-rsvp green b\">yes<\/span> \n    to <a href=\"https:\/\/pancakescon.com\/\" class=\"u-in-reply-to\">PancakesCon 5 \u2013 Full Stack Hack<\/a>\n\n\n    <\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/rsvp-to-pancakescon-5-full-stack-hack",
+            "url_path": "\/note\/rsvp-to-pancakescon-5-full-stack-hack"
+        },
+        {
+            "title": "2024-03-19",
+            "author": "Pablo Morales",
+            "published": "2024-03-18 13:48:58",
+            "tag": "2024, note, webmention",
+            "page_image": "",
+            "content": "<p>In reply to <a href=\"https:\/\/www.jvt.me\/mf2\/2024\/03\/tcugw\/\" class=\"u-reply-to\">Jamie Tanna <\/a>.<\/p>\n\n<p>Happy Birthday!<\/p>\n\n<p>[webmention]<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2024-03-19",
+            "url_path": "\/note\/2024-03-19"
+        },
+        {
+            "title": "2024-03-18",
+            "author": "Pablo Morales",
+            "published": "2024-03-18 09:23:20",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p>Just testing Microsoft Copilot by using the band All Time Low as the topic of discussion. So, I asked it to provide the following:<\/p>\n\n<p>It must provide me this list in markdown:<\/p>\n\n<ul>\n<li>Provide the name of the album<\/li>\n<li>Provide the record label<\/li>\n<li>Provide a description or background of the album<\/li>\n<\/ul>\n\n<p>Not bad but still has a few issues.<\/p>\n\n<pre><code>\n1. **The Party Scene** (2005) - *Emerald Moon Records*\n   Their debut studio album captures the youthful energy of the band's early days, with tracks like \"Circles\" and \"Lullabies.\"\n\n2. **So Wrong, It's Right** (2007) - *Hopeless Records*\n   An underground success, this album features catchy pop-punk anthems like \"Dear Maria, Count Me In\" and \"Six Feet Under the Stars.\"\n\n3. **Nothing Personal** (2009) - *Hopeless Records*\n   Reaching number four on the US Billboard 200, this album includes hits like \"Weightless\" and \"Damned If I Do Ya (Damned If I Don't).\"\n\n4. **Dirty Work** (2011) - *Interscope Records*\n   Their major label debut, with tracks like \"I Feel Like Dancin'\" and \"Time-Bomb.\"\n\n5. **Don't Panic** (2012) - *Hopeless Records*\n   Released after returning to Hopeless Records, this album features the single \"The Reckless and the Brave.\"\n\n6. **Future Hearts** (2015) - *Hopeless Records*\n   Included the successful single \"Something's Gotta Give\" and showcased the band's evolving sound.\n\n7. **Last Young Renegade** (2017) - *Fueled by Ramen*\n   Featured the hit song \"Good Times\" and explored more mature themes.\n\n8. **Wake Up, Sunshine** (2020) - *Fueled by Ramen*\n   Their most recent studio album, with tracks like \"Some Kind of Disaster\" and \"Monsters.\"\n\n9. **Tell Me I'm Alive** (2023) - *Fueled by Ramen*\n   Their latest release continues with Fueled by Ramen, offering fresh music for fans.\n<\/code><\/pre>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2024-03-18",
+            "url_path": "\/note\/2024-03-18"
+        },
+        {
+            "title": "My favorite BuzzFeed video of all time",
+            "author": "Pablo Morales",
+            "published": "2024-03-18 08:19:09",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n\n<iframe width=\"560\" height=\"315\" class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/www.youtube-nocookie.com\/embed\/PcgAU5hmzOQ?si=lmYvn33jrSsD3565\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" allowfullscreen=\"allowfullscreen\"><\/iframe>\n   <div>\n\n<p>My favorite BuzzFeed video of all time. \n<a href=\"https:\/\/youtu.be\/PcgAU5hmzOQ\">https:\/\/youtu.be\/PcgAU5hmzOQ<\/a><\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/my-favorite-buzzfeed-video-of-all-time",
+            "url_path": "\/note\/my-favorite-buzzfeed-video-of-all-time"
+        },
+        {
+            "title": "2024-03-17",
+            "author": "Pablo Morales",
+            "published": "2024-03-17 18:42:00",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p>Liked: <a href=\"https:\/\/manic.so\/projects\/wasted-space\" class=\"u-like-of\">Manuel Nila's Wasted Space Post<\/a><\/p>\n\n<p>[webmention]<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2024-03-17",
+            "url_path": "\/note\/2024-03-17"
+        },
+        {
+            "title": "Webmention test to manic.so",
+            "author": "Pablo Morales",
+            "published": "2024-03-17 17:36:52",
+            "tag": "2024, note, webmention",
+            "page_image": "",
+            "content": "<p>Liked: <a href=\"https:\/\/manic.so\/\" class=\"u-like-of\">Manuel Nila's Website<\/a><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/webmention-test-to-manic-so",
+            "url_path": "\/note\/webmention-test-to-manic-so"
+        },
+        {
+            "title": "RSVP: The VerteF\u00e9e Cabaret Returns to the Emerald Isle! - 2024-03-15",
+            "author": "Pablo Morales",
+            "published": "2024-03-15 12:56:43",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-50 mt4 mt5-ns\" src=\"https:\/\/images.squarespace-cdn.com\/content\/v1\/5c51f7cf8ab7226d0ec6f55e\/1709674035718-1YBEB1PLPZDC93OMCMFA\/Returns+to+Emerald+square.jpg?format=1000w\" alt=\"Event Image\">\n\n\n\n    RSVPs <span class=\"p-rsvp\">yes<\/span> \n    to <a href=\"https:\/\/greenvalleytheatre.com\/tickets\/vfcemeraldisle\" class=\"u-in-reply-to\">The VerteF\u00e9e Cabaret Returns to the Emerald Isle!<\/a>\n\n\n    <\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/rsvp-caberet-2024-03-15",
+            "url_path": "\/note\/rsvp-caberet-2024-03-15"
+        },
+        {
+            "title": "Where's Pablo ?",
+            "author": "Pablo Morales",
+            "published": "2024-03-15 11:30:51",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/wheres-pablo.jpg\" alt=\"Where's Pablo? \">\n   <div>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/where-s-pablo",
+            "url_path": "\/note\/where-s-pablo"
+        },
+        {
+            "title": "2024-02-16",
+            "author": "Pablo Morales",
+            "published": "2024-02-16 00:28:08",
+            "tag": "2024, note",
+            "page_image": "https:\/\/static.lifeofpablo.com\/media\/notes\/image000000.jpg",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-50 mt4 mt5-ns\" src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/image000000.jpg\" alt=\"Pablo hugging a skeleton!\">\n   <div>\n\n<p>Love is in the Air \ud83d\udc9e\ud83d\udc9e<\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2024-02-16",
+            "url_path": "\/note\/2024-02-16"
+        },
+        {
+            "title": "North Lake Tahoe",
+            "author": "Pablo Morales",
+            "published": "2024-01-31 18:43:02",
+            "tag": "2024, Travel, North Lake Tahoe",
+            "page_image": "",
+            "content": "<div class=\" measure w-50 center\">\n\n<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/lake-tahoe.jpg\" alt=\"North Lake Tahoe\" title=\"North Lake Tahoe\" \/><\/p>\n\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/north-lake-tahoe",
+            "url_path": "\/note\/north-lake-tahoe"
+        },
+        {
+            "title": "Just at the train station",
+            "author": "Pablo Morales",
+            "published": "2024-01-10 23:38:59",
+            "tag": "2024",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/IMG_8178.jpeg\" alt=\"train station\" title=\"train station\" \/><\/p>\n\n<p>Just at the train station today,<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/just-at-the-train-station",
+            "url_path": "\/note\/just-at-the-train-station"
+        },
+        {
+            "title": "I like big chairs",
+            "author": "Pablo Morales",
+            "published": "2024-01-03 19:35:38",
+            "tag": "Notes, picture",
+            "page_image": "https:\/\/static.lifeofpablo.com\/media\/images\/notes\/big-chair.jpg",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/big-chair.jpg\" alt=\"pablo sitting in a big yellow chair\" title=\"pablo sitting in a big yellow chair\" \/><\/p>\n\n<p>Pablo sitting in a big yellow chair.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/i-like-big-chairs",
+            "url_path": "\/note\/i-like-big-chairs"
+        },
+        {
+            "title": "test note",
+            "author": "Pablo Morales",
+            "published": "2024-01-01 23:35:38",
+            "tag": "Notes, thought, template",
+            "page_image": "",
+            "content": "<p>Testing out the notes template on my site. I'm adding it here so I can implement the micropub server.<\/p>\n\n<p>Still in beta.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/test-note",
+            "url_path": "\/note\/test-note"
+        },
+        {
+            "title": "note template",
+            "author": "Pablo Morales",
+            "published": "2024-01-01 23:35:38",
+            "tag": "Notes,",
+            "page_image": "",
+            "content": "\n",
+            "url_full": "http:\/\/localhost:8000\/note\/note-template",
+            "url_path": "\/note\/note-template"
+        },
+        {
+            "title": "Retweet: Zach Braff Thanksgiving post",
+            "author": "Pablo Morales",
+            "published": "2023-11-23 23:15:38",
+            "tag": "2024, note, Thanksgiving",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/zach-braff1.png\" alt=\"from my family to yours\">\n   <div>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/retweet-zach-braff-thanksgiving-post",
+            "url_path": "\/note\/retweet-zach-braff-thanksgiving-post"
+        },
+        {
+            "title": "First California Election",
+            "author": "Pablo Morales",
+            "published": "2023-11-08 23:30:11",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p>Just voted in my first California election.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/first-california-election",
+            "url_path": "\/note\/first-california-election"
+        },
+        {
+            "title": "drums",
+            "author": "Pablo Morales",
+            "published": "2023-06-05 22:27:04",
+            "tag": "2024",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/photos.lifeofpablo.com\/sf-jun-5-23\/web-sized\/000013130022.jpg\" alt=\"drum set\" title=\"drum set\" \/><\/p>\n\n<p>Let\u2019s play the drums.\nPlace: San Francisco, California (37.7793, -122.419).<br \/>\nAddress: San Francisco, CA.<br \/>\nLet\u2019s play the drums.<\/p>\n\n<p>\ud83d\udcf8: Olympus Stylus Epic Zoom 80. \n\ud83c\udf9e\ufe0f: Kodak E100<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/drums",
+            "url_path": "\/note\/drums"
+        },
+        {
+            "title": "Soda Springs",
+            "author": "Pablo Morales",
+            "published": "2023-04-16 22:34:33",
+            "tag": "2023",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/341352799_1161808337841893_6957975309117386839_n_10160529721403396.jpg\" alt=\"Soda Springs\" title=\"Soda Springs\" \/><\/p>\n\n<p>Hello, again<\/p>\n\n<p>Place: Soda Springs Ski Resort (39.321303103745, -120.38024693727)<\/p>\n\n<p>Address: 10244 Soda Springs Rd, Soda Springs, CA 95728<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/soda-springs",
+            "url_path": "\/note\/soda-springs"
+        },
+        {
+            "title": "2022-10-08",
+            "author": "Pablo Morales",
+            "published": "2022-10-08-11 23:50:22",
+            "tag": "2022",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <div>\n\n<p>Millennial Conversations at a wedding:<br \/>\nNot having kids.<\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2022-10-08",
+            "url_path": "\/note\/2022-10-08"
+        },
+        {
+            "title": "2022-09-03",
+            "author": "Pablo Morales",
+            "published": "2022-09-03 23:57:08",
+            "tag": "2022, note",
+            "page_image": "",
+            "content": "<p>I love taking the train. I don\u2019t have to travel to San Francisco or big city without having to worry about my car.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2022-09-03",
+            "url_path": "\/note\/2022-09-03"
+        },
+        {
+            "title": "2022-08-22",
+            "author": "Pablo Morales",
+            "published": "2022-08-22 00:00:46",
+            "tag": "2022, note",
+            "page_image": "",
+            "content": "<p>Tech life is fun.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2022-08-22",
+            "url_path": "\/note\/2022-08-22"
+        },
+        {
+            "title": "banda",
+            "author": "Pablo Morales",
+            "published": "2022-06-29 21:36:54",
+            "tag": "2023",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/photos.lifeofpablo.com\/salinas\/000015740003.jpg\" alt=\"banda\" title=\"banda\" \/><\/p>\n\n<p>La Banda \ud83c\udfa4\ud83e\udd41 \ud83d\udcf8: Olympus Stylus Epic Zoom 80 \ud83c\udf9e\ufe0f: PERUTZ Prmera Color 100 35mm<br \/>\nPlace: Salinas, California (36.675801, -121.65418)<br \/>\nAddress: Salinas, CA 93901, 93902, 93905, 93906, 93907, 93912, and 93915.<br \/>\nLa Banda \ud83c\udfa4\ud83e\udd41<\/p>\n\n<p>\ud83d\udcf8: Olympus Stylus Epic Zoom 80<br \/>\n\ud83c\udf9e\ufe0f: PERUTZ Prmera Color 100 35mm<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/banda",
+            "url_path": "\/note\/banda"
+        },
+        {
+            "title": "Good Morning to me In Seoul.",
+            "author": "Pablo Morales",
+            "published": "2022-06-16 22:41:40",
+            "tag": "2022",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/288713639_10159924449088396_2108470817507544030_n_10159924449098396.jpg\" alt=\"view of seoul\" title=\"view of seoul\" \/><\/p>\n\n<p>Good Morning to me In Seoul.<br \/>\nPlace: Seoul, Korea (37.51502, 127.01648)<br \/>\nAddress: Seoul, South Korea<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/good-morning-to-me-in-seoul",
+            "url_path": "\/note\/good-morning-to-me-in-seoul"
+        },
+        {
+            "title": "2nd place in AWS DeepRacing",
+            "author": "Pablo Morales",
+            "published": "2022-04-20 15:36:33",
+            "tag": "2024, note",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/aws-deepracing.png\" alt=\"AWS Deepracing 2nd place\" title=\"AWS Deepracing 2nd place\" \/><br \/>\nI got 2nd place in Amazon Deepracing (AI and machine learning car racing)!\nAWS (Amazon Web Services) Summit was a great learning experience. I networked with a lot of people people who are passionate in what I do. I have so much to learn, still. I\u2019m super happy.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/nd-place-in-aws-deepracing",
+            "url_path": "\/note\/nd-place-in-aws-deepracing"
+        },
+        {
+            "title": "California Living",
+            "author": "Pablo Morales",
+            "published": "2022-03-12 23:37:09",
+            "tag": "2022, note",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/half-moon-bay.jpg\" alt=\"Half Moon Bay\">\n   <div>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/california-living",
+            "url_path": "\/note\/california-living"
+        },
+        {
+            "title": "Grateful for growing up in Nebraska",
+            "author": "Pablo Morales",
+            "published": "2022-03-12 23:36:22",
+            "tag": "2022, note",
+            "page_image": "",
+            "content": "<p>Im also grateful for growing up in Nebraska. Moving on from NE to CA has been great but has its challenges which I embrace.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/grateful-for-growing-up-in-nebraska",
+            "url_path": "\/note\/grateful-for-growing-up-in-nebraska"
+        },
+        {
+            "title": "wondering",
+            "author": "Pablo Morales",
+            "published": "2022-03-12 23:35:11",
+            "tag": "2022, note",
+            "page_image": "",
+            "content": "<p>I always wondered what my life would have been if my parents hadn\u2019t left the west coast?<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/wondering",
+            "url_path": "\/note\/wondering"
+        },
+        {
+            "title": "song lyrics",
+            "author": "Pablo Morales",
+            "published": "2022-03-10 23:38:36",
+            "tag": "2022, note",
+            "page_image": "",
+            "content": "<p>Sick of being in my head and thinking about my fate<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/song-lyrics",
+            "url_path": "\/note\/song-lyrics"
+        },
+        {
+            "title": "2024-03-20",
+            "author": "Pablo Morales",
+            "published": "2022-02-28 16:22:11",
+            "tag": "2022, note",
+            "page_image": "",
+            "content": "<p>Apparently, Californians are intrigued when I tell them I\u2019m from the town where Kool-Aid was invented.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2024-03-20",
+            "url_path": "\/note\/2024-03-20"
+        },
+        {
+            "title": "Made for people",
+            "author": "Datenstrom",
+            "published": "2020-12-06",
+            "tag": "Example",
+            "page_image": "",
+            "content": "<p>Datenstrom Yellow is for people who make small websites. Download one file, unzip it and copy everything to your web server. Your website is immediately available. The most important things are included. You can add more features later. There are extensions with additional features, languages and themes that you can install.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/made-for-people",
+            "url_path": "\/note\/made-for-people"
+        },
+        {
+            "title": "note example page",
+            "author": "Datenstrom",
+            "published": "2020-04-07",
+            "tag": "Example",
+            "page_image": "",
+            "content": "<p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna pizza. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. <!--more--><\/p>\n\n<p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna pizza. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/note-example-page",
+            "url_path": "\/note\/note-example-page"
+        },
+        {
+            "title": "2020-01-25",
+            "author": "Pablo Morales",
+            "published": "2020-01-25 18:27:52",
+            "tag": "2025, note",
+            "page_image": "https:\/\/static.lifeofpablo.com\/media\/images\/notes\/the-new-koreans.jpg",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"center db w-50 mt4 mt5-ns\" src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/the-new-koreans.jpg\" alt=\"The New Koreans\">\n   <div>\n\n<p>I would like to announce that I will be going to South Korea this summer! I will be traveling with other teachers from across the state.  It is through UNL and through Fulbright-Hays! We will be observing and learning about the Korean culture and their education systems. This will be a whole new adventure and can't wait to travel again and learn even more to become a better teacher down the road. I am in the process of learning my 4th language (Korean.)<\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2020-01-25",
+            "url_path": "\/note\/2020-01-25"
+        },
+        {
+            "title": "2020-01-18",
+            "author": "Pablo Morales",
+            "published": "2020-01-18 18:59:59",
+            "tag": "2020, note",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n<iframe width=\"560\" height=\"315\" src=\"https:\/\/www.youtube-nocookie.com\/embed\/s2wVl9tMZ5E?si=wCmv7SyPf5OR7pdv\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" allowfullscreen=\"allowfullscreen\"><\/iframe>\n   <div>\n\n<p>Justin Trudeau, as he explained his views on how to be a man in the 21st century and embrace feminism..<\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2020-01-18",
+            "url_path": "\/note\/2020-01-18"
+        },
+        {
+            "title": "114,000 Students in N.Y.C. Are Homeless. These Two Let Us Into Their Lives.",
+            "author": "Pablo Morales",
+            "published": "2019-12-01 23:41:14",
+            "tag": "2019, interactive, note, NY Times, New York Times",
+            "page_image": "https:\/\/static01.nyt.com\/newsgraphics\/2019\/10\/23\/homelessstudents\/assets\/images\/HS_01-2000.jpg",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/static01.nyt.com\/newsgraphics\/2019\/10\/23\/homelessstudents\/assets\/images\/HS_01-2000.jpg\" alt=\"\">\n   <div>\n\n<p>This is a problem happening not only in NYC (70% increase) but even in our small towns.\n<a href=\"https:\/\/www.nytimes.com\/interactive\/2019\/11\/19\/nyregion\/student-homelessness-nyc.html\">https:\/\/www.nytimes.com\/interactive\/2019\/11\/19\/nyregion\/student-homelessness-nyc.html<\/a><\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/students-in-n-y-c-are-homeless-these-two-let-us-into-their-lives",
+            "url_path": "\/note\/students-in-n-y-c-are-homeless-these-two-let-us-into-their-lives"
+        },
+        {
+            "title": "What Do Europeans Think About American Life? | NYT Opinion",
+            "author": "Pablo Morales",
+            "published": "2019-11-17 23:45:07",
+            "tag": "2017, NY Times, note",
+            "page_image": "https:\/\/i.ytimg.com\/vi_webp\/mw9UXsnWWUI\/maxresdefault.webp",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n<iframe class=\"db w-100 mt4 mt5-ns\" width=\"560\" height=\"315\" src=\"https:\/\/www.youtube-nocookie.com\/embed\/mw9UXsnWWUI?si=Zr-b1jV9Oa8haXX1\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" allowfullscreen=\"allowfullscreen\"><\/iframe>\n   <div>\n\n<p>Very eye opening that our country is still behind compared to other developed nations.\nWhat Do Europeans Think About American Life? | NYT Opinion<\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/what-do-europeans-think-about-american-life-nyt-opinion",
+            "url_path": "\/note\/what-do-europeans-think-about-american-life-nyt-opinion"
+        },
+        {
+            "title": "My Birthday Wish",
+            "author": "Pablo Morales",
+            "published": "2019-05-06 15:38:35",
+            "tag": "2019, note",
+            "page_image": "",
+            "content": "<p>Today is Pablo's birthday. He wishes that every parent would vaccinate their children. Pablo wants that as a birthday gift.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/my-birthday-wish",
+            "url_path": "\/note\/my-birthday-wish"
+        },
+        {
+            "title": "Graduating is so close!",
+            "author": "Pablo Morales",
+            "published": "2019-04-22 23:51:32",
+            "tag": "2019, note",
+            "page_image": "",
+            "content": "<p>Graduation is so close! So many memories looking back!<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/graduating-is-so-close",
+            "url_path": "\/note\/graduating-is-so-close"
+        },
+        {
+            "title": "Buzzfeed Layoffs",
+            "author": "Pablo Morales",
+            "published": "2019-01-25 23:53:03",
+            "tag": "2019, note",
+            "page_image": "",
+            "content": "<p>All my favorite BuzzFeed people getting laid off. RIP.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/buzzfeed-layoffs",
+            "url_path": "\/note\/buzzfeed-layoffs"
+        },
+        {
+            "title": "Waking up everyday",
+            "author": "Pablo Morales",
+            "published": "2019-01-09 23:54:56",
+            "tag": "2019, note",
+            "page_image": "",
+            "content": "<p>My friend tells me that everyday she wakes up is another day she is winning the battle of depression.<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/waking-up-everyday",
+            "url_path": "\/note\/waking-up-everyday"
+        },
+        {
+            "title": "Americans Complaining",
+            "author": "Pablo Morales",
+            "published": "2019-01-02 23:57:01",
+            "tag": "2019, note",
+            "page_image": "",
+            "content": "<p>I remember when I would be in Paris for a weekend and I would hear other Americans just complain that not everyone speaks English. Uncultured swines.<\/p>\n\n<div class=\"ba bw2\">\n\n<p>\u0915\u093f\u0930\u0923\n@0xLynkos\n\u00b7\nJan 1, 2019<br \/>\nJust heard an American woman angrily tell an airport employee, \u201cIf you don\u2019t speak English, then why are you working here?\u201d<\/p>\n\n<p>Ma\u2019am\u2026 you\u2019re in Shanghai, China.\n10:34 PM \u00b7 Jan 2, 2019<\/p>\n\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/americans-complaining",
+            "url_path": "\/note\/americans-complaining"
+        },
+        {
+            "title": "2018-12-06",
+            "author": "Pablo Morales",
+            "published": "2018-12-06 19:04:02",
+            "tag": "2018, note",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/Arthur_Van_Eeckhout.jpg\" alt=\"Arthur\">\n   <div>\n\n<p>Coolest guy I met in Strasbourg. \ud83d\ude80<br \/>\n<a href=\"https:\/\/www.esa.int\/About_Us\/Careers_at_ESA\/Arthur_shares_his_experience_as_a_Young_Graduate_Trainee_at_ESA\">https:\/\/www.esa.int\/About_Us\/Careers_at_ESA\/Arthur_shares_his_experience_as_a_Young_Graduate_Trainee_at_ESA<\/a><\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2018-12-06",
+            "url_path": "\/note\/2018-12-06"
+        },
+        {
+            "title": "2I'm Latino, But I'm Not...",
+            "author": "Pablo Morales",
+            "published": "2018-10-29 19:13:03",
+            "tag": "2018, note",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"\/static\/\" alt=\"\">\n<iframe class=\"db w-100 mt4 mt5-ns\" width=\"560\" height=\"315\" src=\"https:\/\/www.youtube-nocookie.com\/embed\/0imzkV15500?si=fERPy8NViW1Aud06\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" allowfullscreen=\"allowfullscreen\"><\/iframe>\n   <div>\n\n<p>I'm Latino, But I'm Not...<\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/i-m-latino-but-i-m-not",
+            "url_path": "\/note\/i-m-latino-but-i-m-not"
+        },
+        {
+            "title": "2018-09-05",
+            "author": "Pablo Morales",
+            "published": "2018-09-05 19:16:00",
+            "tag": "2018, note",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n<iframe class=\"db w-100 mt4 mt5-ns\" width=\"560\" height=\"315\" src=\"https:\/\/www.youtube-nocookie.com\/embed\/E85HMNJix_o?si=3430v7LXwgQrsVdq\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" allowfullscreen=\"allowfullscreen\"><\/iframe>\n   <div>\n\n<p>We need to invest more in bike lanes to help reduce our reliance on cars. We need to stop being a nation of cars.<\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2018-09-05",
+            "url_path": "\/note\/2018-09-05"
+        },
+        {
+            "title": "2018-04-12",
+            "author": "Pablo Morales",
+            "published": "2018-04-12 19:30:33",
+            "tag": "2018, note",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"center db w-50 mt4 mt5-ns\" src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/IMG_20170119_231622909.jpg\" alt=\"spring break\">\n   <div>\n\n<p>Here I am traveling again! This time I\u2019m staying in the US. I\u2019m off to Panama City Beach, FL with my friends for our last spring break for many of us. It will be a trip to remember! We\u2019re spending 5 days of nonstop fun!<\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2024-02-12",
+            "url_path": "\/note\/2024-02-12"
+        },
+        {
+            "title": "Oh, how I miss you Prague. #Throwback",
+            "author": "Pablo Morales",
+            "published": "2017-09-14 21:59:42",
+            "tag": "2017",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/miss-prague.jpg\" alt=\"Pablo &amp; Richard in Czech Republic\" title=\"Pablo &amp; Richard in Czech Republic\" \/><br \/>\nOh, how I miss you Prague. #Throwback<br \/>\nLocation: Prague, Czech Republic<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/oh-how-i-miss-you-prague-throwback",
+            "url_path": "\/note\/oh-how-i-miss-you-prague-throwback"
+        },
+        {
+            "title": "2017-07-19",
+            "author": "Pablo Morales",
+            "published": "2017-07-19 22:49:36",
+            "tag": "2024",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/20157409_10155464693833396_5012840596993122603_o_10155464693833396.jpg\" alt=\"dudes skateboarding\" title=\"dudes skateboarding\" \/><\/p>\n\n<p>Find friends who will go cruising with you. No destination. Just ride. \ud83c\udfc4\u200d\u2642\ufe0f\ud83d\udee3\ufe0f\ud83d\udeab\ud83c\udf0d<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/2017-07-19",
+            "url_path": "\/note\/2017-07-19"
+        },
+        {
+            "title": "LONG LIVE ADVENTURE!",
+            "author": "Pablo Morales",
+            "published": "2017-05-25 22:56:31",
+            "tag": "2017",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/18672924_10155272000828396_7328175118539733718_o_10155272000828396.jpg\" alt=\"pablo at lake geneva\" title=\"pablo at lake geneva\" \/><\/p>\n\n<p>LONG LIVE ADVENTURE!\ud83d\udea3 Today was a day of adventure and trying new things! I got to visit Switzerland and go kayaking in the Swiss Alps for the first time ever! I never thought I would ever visit this magnificent and beautiful country. More adventures to come as my time abroad is dwindling to an end. I appreciate every opportunity and experiences studying abroad. The adventure of life continues...... [Adventures Continues]   Photo Credits: Sammy Harper (@officialsamharp )<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/long-live-adventure",
+            "url_path": "\/note\/long-live-adventure"
+        },
+        {
+            "title": "Birthday Weekend",
+            "author": "Pablo Morales",
+            "published": "2017-05-07 23:02:16",
+            "tag": "2017, notes",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/18402096_10155214569833396_6513510930464241874_o_10155214569833396.jpg\" alt=\"pablo and friends\" title=\"pablo and friends\" \/><\/p>\n\n<p>This birthday weekend was such a successful one! Got to see my good friend Richard! Him and his friends were nothing but amazing! It's always good to be around great people! I felt like a local while in Prague\u200b! Can't wait to see you guys soon!<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/birthday-weekend",
+            "url_path": "\/note\/birthday-weekend"
+        },
+        {
+            "title": "Glass Animals",
+            "author": "Pablo Morales",
+            "published": "2017-05-03 23:08:56",
+            "tag": "2017",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/18278308_10155202629748396_1712713475180231793_o_10155202629748396.jpg\" alt=\"glass animals performing\" title=\"glass animals performing\" \/><\/p>\n\n<p>Glass Animals, you guys were so wild, even with a broken ankle! One of the best concerts I've been ever!<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/glass-animals",
+            "url_path": "\/note\/glass-animals"
+        },
+        {
+            "title": "This is definitely what I said when I went for Belgium Fries and waffles. \ud83c\udf5f\ud83e\udd5e",
+            "author": "Pablo Morales",
+            "published": "2017-03-18 22:20:07",
+            "tag": "2017",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/2017-03-18-eat-that-shit.png\" alt=\"eat that shit\" title=\"eat that shit\" \/><\/p>\n\n<p>This is definitely what I said when I went for Belgium Fries and waffles. \ud83c\udf5f\ud83e\udd5e<br \/>\nBrussels, Belgium<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/this-is-definitely-what-i-said-when-i-went-for-belgium-fries-and-waffles",
+            "url_path": "\/note\/this-is-definitely-what-i-said-when-i-went-for-belgium-fries-and-waffles"
+        },
+        {
+            "title": "Oh it's hard to live in the city - Albert Hammond Jr.",
+            "author": "Pablo Morales",
+            "published": "2016-10-17 22:13:31",
+            "tag": "2017",
+            "page_image": "",
+            "content": "<div class=\"measure db center f5 f4-ns lh-copy\">\n   <img class=\"db w-100 mt4 mt5-ns\" src=\"\/static\/media\/images\/notes\/2016-10-17-chicago.png\" alt=\"Chicago Skatepark\">\n   <div>\n\n<p>Oh it's hard to live in the city - Albert Hammond Jr.<br \/>\nLocation: Chicago<\/p>\n\n<\/div>\n<\/div>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/oh-it-s-hard-to-live-in-the-city-albert-hammond-jr",
+            "url_path": "\/note\/oh-it-s-hard-to-live-in-the-city-albert-hammond-jr"
+        },
+        {
+            "title": "jun 24 2016 todo list",
+            "author": "Pablo Morales",
+            "published": "2016-06-24 21:29:04",
+            "tag": "2016",
+            "page_image": "",
+            "content": "<ul>\n<li>Work at 11<\/li>\n<li>Return DVDs and pay fine\n\n<ul>\n<li>Iron Man<\/li>\n<li>Kite Runner<\/li>\n<\/ul><\/li>\n<li>Study Praxis - Reading<\/li>\n<li>Get Passport Photos for France<\/li>\n<li>Campus France<\/li>\n<\/ul>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/jun-24-2016-todo-list",
+            "url_path": "\/note\/jun-24-2016-todo-list"
+        },
+        {
+            "title": "jun 23 2016 todo list",
+            "author": "Pablo Morales",
+            "published": "2016-06-23  21:29:04",
+            "tag": "2016",
+            "page_image": "",
+            "content": "<ul>\n<li>This is a new blog page.Work at 6x<\/li>\n<li>Return DVDs and pay fine\n\n<ul>\n<li>Iron Man<\/li>\n<li>Kite Runner<\/li>\n<\/ul><\/li>\n<li>Study Praxis - Reading<\/li>\n<li>Get Passport Photos for France<\/li>\n<li>Campus France<\/li>\n<\/ul>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/jun-23-2016-todo-list",
+            "url_path": "\/note\/jun-23-2016-todo-list"
+        },
+        {
+            "title": "Let the road trip begin",
+            "author": "Pablo Morales",
+            "published": "2016-05-10 09:34:00",
+            "tag": "2016",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/12466368_10153794576883396_6360581741597758194_o_10153794576883396.jpg\" alt=\"road trip\" title=\"road trip\" \/><\/p>\n\n<p>Let the road trip begin<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/let-the-road-trip-begin",
+            "url_path": "\/note\/let-the-road-trip-begin"
+        },
+        {
+            "title": "collage",
+            "author": "Pablo Morales",
+            "published": "2016-01-21 23:20:37",
+            "tag": "2016",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/12140687_10153967257953396_3693324449485567990_n_10153967257953396.jpg\" alt=\"see no evil, hear no evil, speak no evil\" title=\"see no evil, hear no evil, speak no evil\" \/><\/p>\n\n<p>\ud83d\ude48\ud83d\ude49\ud83d\ude4a<\/p>\n\n<p>Posted originally on Instagram 2016-01-21<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/collage",
+            "url_path": "\/note\/collage"
+        },
+        {
+            "title": "I love to kill zombies",
+            "author": "Pablo Morales",
+            "published": "2015-10-30 23:05:09",
+            "tag": "2015, note",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/zombies.jpg\" alt=\"zombies\" title=\"zombies\" \/><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/i-love-to-kill-zombies",
+            "url_path": "\/note\/i-love-to-kill-zombies"
+        },
+        {
+            "title": "nature can do some amazing things",
+            "author": "Pablo Morales",
+            "published": "2015-10-29 23:05:09",
+            "tag": "2015, note",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/fall.jpg\" alt=\"fall colors\" title=\"fall colors\" \/><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/nature-can-do-some-amazing-things",
+            "url_path": "\/note\/nature-can-do-some-amazing-things"
+        },
+        {
+            "title": "Got to love a good bike ride in the fall",
+            "author": "Pablo Morales",
+            "published": "2015-10-26 23:05:09",
+            "tag": "2015, note",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/bike-ride.jpg\" alt=\"bike ride\" title=\"bike ride\" \/><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/got-to-love-a-good-bike-ride-in-the-fall",
+            "url_path": "\/note\/got-to-love-a-good-bike-ride-in-the-fall"
+        },
+        {
+            "title": "Sometimes the most unusual places are comforting",
+            "author": "Pablo Morales",
+            "published": "2015-10-22 23:05:09",
+            "tag": "2015, note",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/images\/notes\/rock-climbing.jpg\" alt=\"rock climbing\" title=\"rock climbing\" \/><\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/sometimes-the-most-unusual-places-are-comforting",
+            "url_path": "\/note\/sometimes-the-most-unusual-places-are-comforting"
+        },
+        {
+            "title": "Monte Alban",
+            "author": "Pablo Morales",
+            "published": "2015-07-17 23:15:02",
+            "tag": "2015",
+            "page_image": "",
+            "content": "<p><img src=\"https:\/\/static.lifeofpablo.com\/media\/notes\/10460452_10153354559123396_6497286275633154629_n_10153354559123396.jpg\" alt=\"monte alban\" title=\"monte alban\" \/><\/p>\n\n<p>Went to the ruins of Monte Alban. Such a beautiful place of history and culture. I'm glad that this is part of my background and roots<br \/>\nClimbing all the way on top was no piece of cake<\/p>\n",
+            "url_full": "http:\/\/localhost:8000\/note\/monte-alban",
+            "url_path": "\/note\/monte-alban"
+        },
+        {
+            "title": "Archive",
+            "author": "Pablo Morales",
+            "published": "",
+            "tag": "archive",
+            "page_image": "",
+            "content": "\n",
+            "url_full": "http:\/\/localhost:8000\/note\/archive",
+            "url_path": "\/note\/archive"
+        },
+        {
+            "title": "Notes",
+            "author": "Pablo Morales",
+            "published": "",
+            "tag": "",
+            "page_image": "",
+            "content": "\n",
+            "url_full": "http:\/\/localhost:8000\/note\/",
+            "url_path": "\/note\/"
+        }
+    ]
+}

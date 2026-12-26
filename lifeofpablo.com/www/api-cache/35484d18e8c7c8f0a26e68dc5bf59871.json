@@ -1,0 +1,9 @@
+{
+    "pagination": {
+        "current": null,
+        "total": null,
+        "next": "",
+        "prev": ""
+    },
+    "items": []
+}

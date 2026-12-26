@@ -1,0 +1,27 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "studio",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "/private/tmp/claude-501/-Users-pablomorales--claude-spares-spare-tkgrwK/cc0adf92-f34c-45b1-bcd7-511dbd9b7aab/scratchpad/serve.sh"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "wedding-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8792",
+        "--bind",
+        "127.0.0.1",
+        "-d",
+        "/private/tmp/claude-501/s/641817482015/scratchpad/site"
+      ],
+      "port": 8792
+    }
+  ]
+}
