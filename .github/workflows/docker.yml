@@ -22,6 +22,8 @@ on:
       - '!librariandb/**/*.md'
       - 'yourls/plugins/oidc/**'
       - '!yourls/plugins/oidc/**/*.md'
+      - 'yourls/plugins/pabs-theme/**'
+      - '!yourls/plugins/pabs-theme/**/*.md'
 jobs:
   Build:
     name: Build
